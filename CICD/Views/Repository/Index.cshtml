@@ -1,0 +1,1898 @@
+﻿@{
+    ViewData["Title"] = "Repositories";
+}
+
+<style>
+    /* Repository-specific styles extending the existing design system */
+    .repository-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .repository-title {
+        font-family: var(--font-primary, 'Inter', sans-serif);
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: -0.02em;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .repository-stats {
+        display: flex;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 1.25rem;
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        min-width: 140px;
+    }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-emphasis);
+        margin-bottom: 0.25rem;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover .stat-value {
+        color: var(--accent-primary);
+        animation: countUp 0.6s ease-out;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .repository-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-add-repo {
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .btn-add-repo::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-add-repo:hover::before {
+            left: 100%;
+        }
+
+        .btn-add-repo:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.4);
+        }
+
+    .view-toggle {
+        display: flex;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        padding: 0.25rem;
+        gap: 0.25rem;
+    }
+
+    .view-btn {
+        padding: 0.5rem 1rem;
+        background: transparent;
+        border: none;
+        border-radius: 8px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .view-btn.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .view-btn:hover:not(.active) {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+    .repository-filters {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .filter-select {
+        padding: 0.5rem 1rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 120px;
+    }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.1);
+        }
+
+    .search-box {
+        position: relative;
+        min-width: 250px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.5rem 0.75rem 0.5rem 2.5rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 25px;
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.1);
+        }
+
+    .search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    /* Repository Grid/List Styles */
+    .repository-grid {
+        display: grid;
+        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    }
+
+    .repository-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .repository-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .repository-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .repository-card:hover::before {
+            left: 100%;
+        }
+
+        .repository-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+    .repository-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+        gap: 1rem;
+    }
+
+    .repository-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .repository-name {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-emphasis);
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s ease;
+    }
+
+    .repository-card:hover .repository-name {
+        color: var(--accent-primary);
+    }
+
+    .repository-owner {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .repository-description {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+    }
+
+    .repository-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.85rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        transition: all 0.3s ease;
+    }
+
+        .meta-item:hover {
+            color: var(--text-primary);
+            transform: translateX(2px);
+        }
+
+        .meta-item i {
+            color: var(--accent-primary);
+            width: 16px;
+            text-align: center;
+        }
+
+    /* Provider Tags */
+    .repo-tag {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .repo-tag::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .repo-tag:hover::before {
+            left: 100%;
+        }
+
+        .repo-tag:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .repo-tag.github {
+            background: linear-gradient(135deg, #24292e, #1a1e22);
+            color: white;
+        }
+
+        .repo-tag.gitlab {
+            background: linear-gradient(135deg, #fc6d26, #e24329);
+            color: white;
+        }
+
+        .repo-tag.bitbucket {
+            background: linear-gradient(135deg, #0052cc, #003d99);
+            color: white;
+        }
+
+        .repo-tag.azure {
+            background: linear-gradient(135deg, #0078d4, #106ebe);
+            color: white;
+        }
+
+    /* Status Indicators */
+    .repository-status {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .sync-status {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+        .status-indicator::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            opacity: 0.3;
+            animation: pulse 2s infinite;
+        }
+
+    .status-synced {
+        background: var(--success-primary);
+        color: var(--success-primary);
+        box-shadow: 0 0 10px var(--success-primary);
+    }
+
+    .status-syncing {
+        background: var(--info-primary);
+        color: var(--info-primary);
+        box-shadow: 0 0 10px var(--info-primary);
+        animation: pulseGlow 2s ease-in-out infinite;
+    }
+
+    .status-error {
+        background: var(--danger-primary);
+        color: var(--danger-primary);
+        box-shadow: 0 0 10px var(--danger-primary);
+    }
+
+    .status-text {
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .last-sync {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    }
+
+    .repository-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-action::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-action:hover::before {
+            left: 100%;
+        }
+
+    .btn-sync {
+        background: linear-gradient(135deg, var(--info-primary), var(--info-secondary));
+        color: white;
+    }
+
+        .btn-sync:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+
+    .btn-branches {
+        background: var(--glass-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--glass-border);
+    }
+
+        .btn-branches:hover {
+            background: var(--hover-bg);
+            transform: translateY(-2px);
+        }
+
+    .btn-configure {
+        background: linear-gradient(135deg, var(--warning-primary), var(--warning-secondary));
+        color: white;
+    }
+
+        .btn-configure:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+        }
+
+    .btn-disconnect {
+        background: linear-gradient(135deg, var(--danger-primary), var(--danger-secondary));
+        color: white;
+    }
+
+        .btn-disconnect:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+
+    .branch-info {
+        background: var(--glass-bg);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        border: 1px solid var(--glass-border);
+        transition: all 0.3s ease;
+    }
+
+        .branch-info:hover {
+            background: var(--hover-bg);
+            transform: scale(1.05);
+        }
+
+    .webhook-status {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    .webhook-active {
+        color: var(--success-primary);
+    }
+
+    .webhook-inactive {
+        color: var(--danger-primary);
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+    .modal {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 2rem;
+        max-width: 600px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+        transform: scale(0.8) translateY(20px);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    .modal-overlay.active .modal {
+        transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--glass-border);
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-emphasis);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        padding: 0.5rem;
+        border-radius: 8px;
+    }
+
+        .modal-close:hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+            transform: scale(1.1);
+        }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.1);
+        }
+
+    .form-select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.1);
+        }
+
+    .form-textarea {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        resize: vertical;
+        min-height: 80px;
+        transition: all 0.3s ease;
+    }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.1);
+        }
+
+    .checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+        .checkbox-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-primary);
+        }
+
+    .checkbox-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        flex: 1;
+    }
+
+    .checkbox-description {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-top: 0.25rem;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--glass-border);
+    }
+
+    .btn-modal {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-cancel {
+        background: var(--glass-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--glass-border);
+    }
+
+        .btn-cancel:hover {
+            background: var(--hover-bg);
+            transform: translateY(-2px);
+        }
+
+    .btn-connect {
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-connect::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-connect:hover::before {
+            left: 100%;
+        }
+
+        .btn-connect:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.4);
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-secondary);
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .repository-header
+
+    {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .repository-stats {
+        justify-content: center;
+    }
+
+    .repository-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .repository-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-group {
+        justify-content: space-between;
+    }
+
+    .repository-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .repository-header-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .repository-status {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .repository-actions {
+        justify-content: stretch;
+    }
+
+        .repository-actions > * {
+            flex: 1;
+            justify-content: center;
+        }
+
+    .modal {
+        width: 95%;
+        padding: 1.5rem;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+    }
+
+    }
+
+    /* Animation keyframes */
+    @@keyframes pulseGlow {
+        0%, 100%
+
+    {
+        box-shadow: 0 0 5px currentColor;
+    }
+
+    50% {
+        box-shadow: 0 0 20px currentColor, 0 0 30px currentColor;
+    }
+
+    }
+
+    @@keyframes pulse {
+        0%, 100%
+
+    {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.7;
+        transform: scale(1.05);
+    }
+
+    }
+
+    @@keyframes countUp {
+        from
+
+    {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    }
+
+    @@keyframes spin {
+        from
+
+    {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+
+    }
+</style>
+
+<!-- Repository Header -->
+<div class="repository-header">
+    <h1 class="repository-title">
+        <i class="fab fa-git-alt"></i>
+        Repositories
+    </h1>
+    <button class="btn-add-repo" onclick="openAddRepositoryModal()">
+        <i class="fas fa-plus"></i>
+        Connect Repository
+    </button>
+</div>
+
+<!-- Repository Statistics -->
+<div class="repository-stats">
+    <div class="stat-card" onclick="filterByStatus('all')">
+        <div class="stat-value counter" data-target="12">0</div>
+        <div class="stat-label">Total Repos</div>
+    </div>
+    <div class="stat-card" onclick="filterByStatus('synced')">
+        <div class="stat-value counter" data-target="9" style="color: var(--success-primary);">0</div>
+        <div class="stat-label">Synced</div>
+    </div>
+    <div class="stat-card" onclick="filterByStatus('syncing')">
+        <div class="stat-value counter" data-target="2" style="color: var(--info-primary);">0</div>
+        <div class="stat-label">Syncing</div>
+    </div>
+    <div class="stat-card" onclick="filterByStatus('error')">
+        <div class="stat-value counter" data-target="1" style="color: var(--danger-primary);">0</div>
+        <div class="stat-label">Errors</div>
+    </div>
+    <div class="stat-card" onclick="filterByProvider('github')">
+        <div class="stat-value counter" data-target="8" style="color: #24292e;">0</div>
+        <div class="stat-label">GitHub</div>
+    </div>
+</div>
+
+<!-- Repository Controls -->
+<div class="repository-controls">
+    <div class="view-toggle">
+        <button class="view-btn active" onclick="switchView('grid')" data-view="grid">
+            <i class="fas fa-th"></i>
+            Grid
+        </button>
+        <button class="view-btn" onclick="switchView('list')" data-view="list">
+            <i class="fas fa-list"></i>
+            List
+        </button>
+    </div>
+
+    <div class="repository-filters">
+        <div class="filter-group">
+            <select id="providerFilter" class="filter-select" onchange="filterRepositories()">
+                <option value="all">All Providers</option>
+                <option value="github">GitHub</option>
+                <option value="gitlab">GitLab</option>
+                <option value="bitbucket">Bitbucket</option>
+                <option value="azure">Azure DevOps</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <select id="statusFilter" class="filter-select" onchange="filterRepositories()">
+                <option value="all">All Status</option>
+                <option value="synced">Synced</option>
+                <option value="syncing">Syncing</option>
+                <option value="error">Error</option>
+            </select>
+        </div>
+        <div class="search-box">
+            <i class="search-icon fas fa-search"></i>
+            <input type="text" class="search-input" placeholder="Search repositories..." id="searchInput" oninput="filterRepositories()">
+        </div>
+    </div>
+</div>
+
+<!-- Repository Grid -->
+<div class="repository-grid" id="repositoryGrid">
+    <!-- Repository Card 1 - GitHub, Syncing -->
+    <div class="repository-card" data-provider="github" data-status="syncing">
+        <div class="repository-header-row">
+            <div class="repository-info">
+                <div class="repository-name">
+                    <i class="fas fa-code-branch"></i>
+                    ci-dashboard
+                </div>
+                <div class="repository-owner">
+                    <i class="fas fa-users"></i>
+                    devops-team
+                </div>
+                <div class="repository-description">
+                    Modern CI/CD dashboard built with ASP.NET Core and React. Features real-time monitoring, deployment tracking, and comprehensive analytics.
+                </div>
+            </div>
+            <div class="repo-tag github">
+                <i class="fab fa-github"></i>
+                GitHub
+            </div>
+        </div>
+
+        <div class="repository-meta">
+            <div class="meta-item">
+                <i class="fab fa-git-alt"></i>
+                <span class="branch-info">main</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-star"></i>
+                <span>47 stars</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-code-branch"></i>
+                <span>8 branches</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-history"></i>
+                <span>234 commits</span>
+            </div>
+        </div>
+
+        <div class="repository-status">
+            <div class="sync-status">
+                <div class="status-indicator status-syncing"></div>
+                <span class="status-text" style="color: var(--info-primary);">Syncing</span>
+            </div>
+            <div class="last-sync">Last sync: 2m ago</div>
+        </div>
+
+        <div class="webhook-status">
+            <i class="fas fa-link webhook-active"></i>
+            <span class="webhook-active">Webhook Active</span>
+        </div>
+
+        <div class="repository-actions">
+            <button class="btn-action btn-sync" onclick="syncRepository('ci-dashboard')" disabled>
+                <i class="fas fa-spinner fa-spin"></i>
+                Syncing
+            </button>
+            <button class="btn-action btn-branches" onclick="viewBranches('ci-dashboard')">
+                <i class="fas fa-code-branch"></i>
+                Branches
+            </button>
+            <button class="btn-action btn-configure" onclick="configureRepository('ci-dashboard')">
+                <i class="fas fa-cog"></i>
+                Configure
+            </button>
+            <button class="btn-action btn-disconnect" onclick="disconnectRepository('ci-dashboard')">
+                <i class="fas fa-unlink"></i>
+                Disconnect
+            </button>
+        </div>
+    </div>
+
+    <!-- Repository Card 2 - GitHub, Synced -->
+    <div class="repository-card" data-provider="github" data-status="synced">
+        <div class="repository-header-row">
+            <div class="repository-info">
+                <div class="repository-name">
+                    <i class="fas fa-code-branch"></i>
+                    api-gateway
+                </div>
+                <div class="repository-owner">
+                    <i class="fas fa-users"></i>
+                    backend-team
+                </div>
+                <div class="repository-description">
+                    Microservices API gateway with authentication, rate limiting, and service discovery capabilities.
+                </div>
+            </div>
+            <div class="repo-tag github">
+                <i class="fab fa-github"></i>
+                GitHub
+            </div>
+        </div>
+
+        <div class="repository-meta">
+            <div class="meta-item">
+                <i class="fab fa-git-alt"></i>
+                <span class="branch-info">main</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-star"></i>
+                <span>23 stars</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-code-branch"></i>
+                <span>5 branches</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-history"></i>
+                <span>156 commits</span>
+            </div>
+        </div>
+
+        <div class="repository-status">
+            <div class="sync-status">
+                <div class="status-indicator status-synced"></div>
+                <span class="status-text" style="color: var(--success-primary);">Synced</span>
+            </div>
+            <div class="last-sync">Last sync: 5m ago</div>
+        </div>
+
+        <div class="webhook-status">
+            <i class="fas fa-link webhook-active"></i>
+            <span class="webhook-active">Webhook Active</span>
+        </div>
+
+        <div class="repository-actions">
+            <button class="btn-action btn-sync" onclick="syncRepository('api-gateway')">
+                <i class="fas fa-sync-alt"></i>
+                Sync Now
+            </button>
+            <button class="btn-action btn-branches" onclick="viewBranches('api-gateway')">
+                <i class="fas fa-code-branch"></i>
+                Branches
+            </button>
+            <button class="btn-action btn-configure" onclick="configureRepository('api-gateway')">
+                <i class="fas fa-cog"></i>
+                Configure
+            </button>
+            <button class="btn-action btn-disconnect" onclick="disconnectRepository('api-gateway')">
+                <i class="fas fa-unlink"></i>
+                Disconnect
+            </button>
+        </div>
+    </div>
+
+    <!-- Repository Card 3 - GitLab, Synced -->
+    <div class="repository-card" data-provider="gitlab" data-status="synced">
+        <div class="repository-header-row">
+            <div class="repository-info">
+                <div class="repository-name">
+                    <i class="fas fa-code-branch"></i>
+                    frontend-app
+                </div>
+                <div class="repository-owner">
+                    <i class="fas fa-users"></i>
+                    frontend-team
+                </div>
+                <div class="repository-description">
+                    React-based frontend application with TypeScript, Redux, and modern UI components.
+                </div>
+            </div>
+            <div class="repo-tag gitlab">
+                <i class="fab fa-gitlab"></i>
+                GitLab
+            </div>
+        </div>
+
+        <div class="repository-meta">
+            <div class="meta-item">
+                <i class="fab fa-git-alt"></i>
+                <span class="branch-info">develop</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-star"></i>
+                <span>31 stars</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-code-branch"></i>
+                <span>12 branches</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-history"></i>
+                <span>389 commits</span>
+            </div>
+        </div>
+
+        <div class="repository-status">
+            <div class="sync-status">
+                <div class="status-indicator status-synced"></div>
+                <span class="status-text" style="color: var(--success-primary);">Synced</span>
+            </div>
+            <div class="last-sync">Last sync: 1m ago</div>
+        </div>
+
+        <div class="webhook-status">
+            <i class="fas fa-link webhook-active"></i>
+            <span class="webhook-active">Webhook Active</span>
+        </div>
+
+        <div class="repository-actions">
+            <button class="btn-action btn-sync" onclick="syncRepository('frontend-app')">
+                <i class="fas fa-sync-alt"></i>
+                Sync Now
+            </button>
+            <button class="btn-action btn-branches" onclick="viewBranches('frontend-app')">
+                <i class="fas fa-code-branch"></i>
+                Branches
+            </button>
+            <button class="btn-action btn-configure" onclick="configureRepository('frontend-app')">
+                <i class="fas fa-cog"></i>
+                Configure
+            </button>
+            <button class="btn-action btn-disconnect" onclick="disconnectRepository('frontend-app')">
+                <i class="fas fa-unlink"></i>
+                Disconnect
+            </button>
+        </div>
+    </div>
+
+    <!-- Repository Card 4 - GitHub, Error -->
+    <div class="repository-card" data-provider="github" data-status="error">
+        <div class="repository-header-row">
+            <div class="repository-info">
+                <div class="repository-name">
+                    <i class="fas fa-code-branch"></i>
+                    legacy-service
+                </div>
+                <div class="repository-owner">
+                    <i class="fas fa-users"></i>
+                    maintenance-team
+                </div>
+                <div class="repository-description">
+                    Legacy service requiring migration to new infrastructure. Currently experiencing sync issues.
+                </div>
+            </div>
+            <div class="repo-tag github">
+                <i class="fab fa-github"></i>
+                GitHub
+            </div>
+        </div>
+
+        <div class="repository-meta">
+            <div class="meta-item">
+                <i class="fab fa-git-alt"></i>
+                <span class="branch-info">master</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-star"></i>
+                <span>5 stars</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-code-branch"></i>
+                <span>3 branches</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-history"></i>
+                <span>89 commits</span>
+            </div>
+        </div>
+
+        <div class="repository-status">
+            <div class="sync-status">
+                <div class="status-indicator status-error"></div>
+                <span class="status-text" style="color: var(--danger-primary);">Sync Error</span>
+            </div>
+            <div class="last-sync">Last sync: 2h ago</div>
+        </div>
+
+        <div class="webhook-status">
+            <i class="fas fa-unlink webhook-inactive"></i>
+            <span class="webhook-inactive">Webhook Inactive</span>
+        </div>
+
+        <div class="repository-actions">
+            <button class="btn-action btn-sync" onclick="syncRepository('legacy-service')">
+                <i class="fas fa-redo"></i>
+                Retry Sync
+            </button>
+            <button class="btn-action btn-branches" onclick="viewBranches('legacy-service')">
+                <i class="fas fa-code-branch"></i>
+                Branches
+            </button>
+            <button class="btn-action btn-configure" onclick="configureRepository('legacy-service')">
+                <i class="fas fa-cog"></i>
+                Configure
+            </button>
+            <button class="btn-action btn-disconnect" onclick="disconnectRepository('legacy-service')">
+                <i class="fas fa-unlink"></i>
+                Disconnect
+            </button>
+        </div>
+    </div>
+
+    <!-- Repository Card 5 - Bitbucket, Synced -->
+    <div class="repository-card" data-provider="bitbucket" data-status="synced">
+        <div class="repository-header-row">
+            <div class="repository-info">
+                <div class="repository-name">
+                    <i class="fas fa-code-branch"></i>
+                    mobile-app
+                </div>
+                <div class="repository-owner">
+                    <i class="fas fa-users"></i>
+                    mobile-team
+                </div>
+                <div class="repository-description">
+                    Cross-platform mobile application built with React Native and TypeScript.
+                </div>
+            </div>
+            <div class="repo-tag bitbucket">
+                <i class="fab fa-bitbucket"></i>
+                Bitbucket
+            </div>
+        </div>
+
+        <div class="repository-meta">
+            <div class="meta-item">
+                <i class="fab fa-git-alt"></i>
+                <span class="branch-info">main</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-star"></i>
+                <span>18 stars</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-code-branch"></i>
+                <span>7 branches</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-history"></i>
+                <span>267 commits</span>
+            </div>
+        </div>
+
+        <div class="repository-status">
+            <div class="sync-status">
+                <div class="status-indicator status-synced"></div>
+                <span class="status-text" style="color: var(--success-primary);">Synced</span>
+            </div>
+            <div class="last-sync">Last sync: 3m ago</div>
+        </div>
+
+        <div class="webhook-status">
+            <i class="fas fa-link webhook-active"></i>
+            <span class="webhook-active">Webhook Active</span>
+        </div>
+
+        <div class="repository-actions">
+            <button class="btn-action btn-sync" onclick="syncRepository('mobile-app')">
+                <i class="fas fa-sync-alt"></i>
+                Sync Now
+            </button>
+            <button class="btn-action btn-branches" onclick="viewBranches('mobile-app')">
+                <i class="fas fa-code-branch"></i>
+                Branches
+            </button>
+            <button class="btn-action btn-configure" onclick="configureRepository('mobile-app')">
+                <i class="fas fa-cog"></i>
+                Configure
+            </button>
+            <button class="btn-action btn-disconnect" onclick="disconnectRepository('mobile-app')">
+                <i class="fas fa-unlink"></i>
+                Disconnect
+            </button>
+        </div>
+    </div>
+
+    <!-- Repository Card 6 - Azure DevOps, Syncing -->
+    <div class="repository-card" data-provider="azure" data-status="syncing">
+        <div class="repository-header-row">
+            <div class="repository-info">
+                <div class="repository-name">
+                    <i class="fas fa-code-branch"></i>
+                    data-pipeline
+                </div>
+                <div class="repository-owner">
+                    <i class="fas fa-users"></i>
+                    data-team
+                </div>
+                <div class="repository-description">
+                    ETL data pipeline for processing and analyzing large datasets with Apache Spark.
+                </div>
+            </div>
+            <div class="repo-tag azure">
+                <i class="fab fa-microsoft"></i>
+                Azure DevOps
+            </div>
+        </div>
+
+        <div class="repository-meta">
+            <div class="meta-item">
+                <i class="fab fa-git-alt"></i>
+                <span class="branch-info">main</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-star"></i>
+                <span>12 stars</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-code-branch"></i>
+                <span>4 branches</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-history"></i>
+                <span>145 commits</span>
+            </div>
+        </div>
+
+        <div class="repository-status">
+            <div class="sync-status">
+                <div class="status-indicator status-syncing"></div>
+                <span class="status-text" style="color: var(--info-primary);">Syncing</span>
+            </div>
+            <div class="last-sync">Last sync: 1m ago</div>
+        </div>
+
+        <div class="webhook-status">
+            <i class="fas fa-link webhook-active"></i>
+            <span class="webhook-active">Webhook Active</span>
+        </div>
+
+        <div class="repository-actions">
+            <button class="btn-action btn-sync" onclick="syncRepository('data-pipeline')" disabled>
+                <i class="fas fa-spinner fa-spin"></i>
+                Syncing
+            </button>
+            <button class="btn-action btn-branches" onclick="viewBranches('data-pipeline')">
+                <i class="fas fa-code-branch"></i>
+                Branches
+            </button>
+            <button class="btn-action btn-configure" onclick="configureRepository('data-pipeline')">
+                <i class="fas fa-cog"></i>
+                Configure
+            </button>
+            <button class="btn-action btn-disconnect" onclick="disconnectRepository('data-pipeline')">
+                <i class="fas fa-unlink"></i>
+                Disconnect
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Empty State -->
+<div class="empty-state" id="emptyState" style="display: none;">
+    <i class="fab fa-git-alt"></i>
+    <h3>No Repositories Found</h3>
+    <p>No repositories match your current filter criteria. Try adjusting your filters or connect a new repository.</p>
+    <button class="btn-add-repo" onclick="openAddRepositoryModal()" style="margin-top: 1rem;">
+        <i class="fas fa-plus"></i>
+        Connect Your First Repository
+    </button>
+</div>
+
+<!-- Add Repository Modal -->
+<div class="modal-overlay" id="addRepositoryModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                <i class="fas fa-plus"></i>
+                Connect Repository
+            </h2>
+            <button class="modal-close" onclick="closeAddRepositoryModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <form id="addRepositoryForm">
+            <div class="form-group">
+                <label class="form-label" for="repoUrl">Repository URL</label>
+                <input type="url" id="repoUrl" class="form-input" placeholder="https://github.com/username/repository" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="provider">Git Provider</label>
+                <select id="provider" class="form-select" required>
+                    <option value="">Select Provider</option>
+                    <option value="github">GitHub</option>
+                    <option value="gitlab">GitLab</option>
+                    <option value="bitbucket">Bitbucket</option>
+                    <option value="azure">Azure DevOps</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="defaultBranch">Default Branch</label>
+                <input type="text" id="defaultBranch" class="form-input" placeholder="main" value="main" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="accessToken">Access Token</label>
+                <input type="password" id="accessToken" class="form-input" placeholder="Enter your access token" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="description">Description (Optional)</label>
+                <textarea id="description" class="form-textarea" placeholder="Brief description of this repository"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Auto-Trigger Options</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="triggerOnPush" checked>
+                        <div>
+                            <div class="checkbox-label">Trigger builds on push</div>
+                            <div class="checkbox-description">Automatically start builds when code is pushed to the repository</div>
+                        </div>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="triggerOnPR" checked>
+                        <div>
+                            <div class="checkbox-label">Trigger builds on pull requests</div>
+                            <div class="checkbox-description">Automatically start builds when pull requests are created or updated</div>
+                        </div>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="enableWebhook" checked>
+                        <div>
+                            <div class="checkbox-label">Enable webhook</div>
+                            <div class="checkbox-description">Set up webhook for real-time notifications and automatic syncing</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <div class="modal-actions">
+            <button type="button" class="btn-modal btn-cancel" onclick="closeAddRepositoryModal()">
+                <i class="fas fa-times"></i>
+                Cancel
+            </button>
+            <button type="submit" class="btn-modal btn-connect" onclick="connectRepository()">
+                <i class="fas fa-link"></i>
+                Connect Repository
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentView = 'grid';
+
+    // Initialize counters with intersection observer
+    function initializeCounters() {
+        const counters = document.querySelectorAll('.counter');
+        const observerOptions = {
+            threshold: 0.5,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounter(entry.target);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        counters.forEach(counter => observer.observe(counter));
+    }
+
+    function animateCounter(element) {
+        const target = parseInt(element.getAttribute('data-target'));
+        const duration = 2000;
+        const step = target / (duration / 16);
+        let current = 0;
+
+        const timer = setInterval(() => {
+            current += step;
+            if (current >= target) {
+                element.textContent = target.toLocaleString();
+                clearInterval(timer);
+            } else {
+                element.textContent = Math.floor(current).toLocaleString();
+            }
+        }, 16);
+    }
+
+    function switchView(view) {
+        currentView = view;
+
+        // Update active button
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-view="${view}"]`).classList.add('active');
+
+        // Update grid class
+        const grid = document.getElementById('repositoryGrid');
+        if (view === 'list') {
+            grid.className = 'repository-list';
+        } else {
+            grid.className = 'repository-grid';
+        }
+
+        showNotification(`Switched to ${view} view`, 'info');
+    }
+
+    function filterRepositories() {
+        const providerFilter = document.getElementById('providerFilter').value;
+        const statusFilter = document.getElementById('statusFilter').value;
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+        const cards = document.querySelectorAll('.repository-card');
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const cardProvider = card.getAttribute('data-provider');
+            const cardStatus = card.getAttribute('data-status');
+            const cardText = card.textContent.toLowerCase();
+
+            const providerMatch = providerFilter === 'all' || cardProvider === providerFilter;
+            const statusMatch = statusFilter === 'all' || cardStatus === statusFilter;
+            const searchMatch = searchTerm === '' || cardText.includes(searchTerm);
+
+            if (providerMatch && statusMatch && searchMatch) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        // Show/hide empty state
+        const emptyState = document.getElementById('emptyState');
+        const repositoryGrid = document.getElementById('repositoryGrid');
+
+        if (visibleCount === 0) {
+            emptyState.style.display = 'block';
+            repositoryGrid.style.display = 'none';
+        } else {
+            emptyState.style.display = 'none';
+            repositoryGrid.style.display = currentView === 'grid' ? 'grid' : 'flex';
+        }
+    }
+
+    function filterByStatus(status) {
+        document.getElementById('statusFilter').value = status;
+        filterRepositories();
+    }
+
+    function filterByProvider(provider) {
+        document.getElementById('providerFilter').value = provider;
+        filterRepositories();
+    }
+
+    function syncRepository(repoName) {
+        const btn = event.target;
+        const originalContent = btn.innerHTML;
+
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+        btn.disabled = true;
+
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-check"></i> Synced!';
+            btn.style.background = 'linear-gradient(135deg, var(--success-primary), var(--success-secondary))';
+
+            showNotification(`Repository "${repoName}" synced successfully!`, 'success');
+
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-sync-alt"></i> Sync Now';
+                btn.disabled = false;
+                btn.style.background = '';
+            }, 2000);
+        }, 2000);
+    }
+
+    function viewBranches(repoName) {
+        showNotification(`Opening branches for "${repoName}"...`, 'info');
+        // Navigate to branches page
+        setTimeout(() => {
+            window.open(`/Repository/Branches/${repoName}`, '_blank');
+        }, 500);
+    }
+
+    function configureRepository(repoName) {
+        showNotification(`Opening configuration for "${repoName}"...`, 'info');
+        // Navigate to configuration page
+        setTimeout(() => {
+            window.location.href = `/Repository/Configure/${repoName}`;
+        }, 500);
+    }
+
+    function disconnectRepository(repoName) {
+        if (confirm(`Are you sure you want to disconnect "${repoName}"? This will remove all associated builds and deployments.`)) {
+            const btn = event.target;
+            const originalContent = btn.innerHTML;
+
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Disconnecting...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-check"></i> Disconnected!';
+
+                showNotification(`Repository "${repoName}" has been disconnected!`, 'warning');
+
+                // Remove the card after a delay
+                setTimeout(() => {
+                    btn.closest('.repository-card').style.animation = 'fadeOut 0.5s ease-out forwards';
+                    setTimeout(() => {
+                        btn.closest('.repository-card').remove();
+                        filterRepositories(); // Update counts
+                    }, 500);
+                }, 1000);
+            }, 1500);
+        }
+    }
+
+    function openAddRepositoryModal() {
+        const modal = document.getElementById('addRepositoryModal');
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeAddRepositoryModal() {
+        const modal = document.getElementById('addRepositoryModal');
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+
+        // Reset form
+        document.getElementById('addRepositoryForm').reset();
+        document.getElementById('defaultBranch').value = 'main';
+        document.getElementById('triggerOnPush').checked = true;
+        document.getElementById('triggerOnPR').checked = true;
+        document.getElementById('enableWebhook').checked = true;
+    }
+
+    function connectRepository() {
+        const form = document.getElementById('addRepositoryForm');
+        const formData = new FormData(form);
+
+        // Validate form
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const btn = event.target;
+        const originalContent = btn.innerHTML;
+
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+        btn.disabled = true;
+
+        // Simulate API call
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-check"></i> Connected!';
+            btn.style.background = 'linear-gradient(135deg, var(--success-primary), var(--success-secondary))';
+
+            showNotification('Repository connected successfully!', 'success');
+
+            setTimeout(() => {
+                closeAddRepositoryModal();
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+                btn.style.background = '';
+
+                // Simulate adding new repository card
+                showNotification('Repository is being synced and will appear shortly...', 'info');
+            }, 1500);
+        }, 2000);
+    }
+
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        const colors = {
+            success: 'var(--success-primary)',
+            error: 'var(--danger-primary)',
+            warning: 'var(--warning-primary)',
+            info: 'var(--info-primary)'
+        };
+
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, ${colors[type]}, ${colors[type]}dd);
+            color: white;
+            padding: 1rem${colors[type]},${colors[type]}dd);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            z-index: 1000;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            max-width: 400px;
+        `;
+
+        notification.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            </div>
+        `;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => notification.style.transform = 'translateX(0)', 10);
+
+        setTimeout(() => {
+            notification.style.transform = 'translateX(100%)';
+            setTimeout(() => notification.remove(), 300);
+        }, 4000);
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('addRepositoryModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeAddRepositoryModal();
+        }
+    });
+
+    // Handle form submission
+    document.getElementById('addRepositoryForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        connectRepository();
+    });
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set active navigation
+        const repositoryNavLink = document.querySelector('a[href*="Repository"]');
+        if (repositoryNavLink) {
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            repositoryNavLink.classList.add('active');
+        }
+
+        // Initialize counters
+        initializeCounters();
+
+        // Initialize search functionality
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                filterRepositories();
+            }
+        });
+
+        // Add fade out animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @@keyframes fadeOut {
+                from { opacity: 1; transform: scale(1); }
+                to { opacity: 0; transform: scale(0.8); }
+            }
+        `;
+        document.head.appendChild(style);
+    });
+</script>

@@ -1,0 +1,2952 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+        --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --accent-primary: #8b5cf6;
+        --accent-secondary: #a78bfa;
+    }
+
+    body[data-theme="dark"] {
+        --chart-bg: rgba(30, 41, 59, 0.8);
+        --chart-border: rgba(51, 65, 85, 0.6);
+        --success-primary: #10b981;
+        --success-secondary: #34d399;
+        --danger-primary: #ef4444;
+        --danger-secondary: #f87171;
+        --warning-primary: #f59e0b;
+        --warning-secondary: #fbbf24;
+        --info-primary: #3b82f6;
+        --info-secondary: #60a5fa;
+        --purple-primary: #8b5cf6;
+        --purple-secondary: #a78bfa;
+        --card-solid: rgba(30, 41, 59, 0.9);
+        --card-solid-hover: rgba(51, 65, 85, 0.9);
+        --text-emphasis: #f8fafc;
+        --text-primary: #e2e8f0;
+        --text-secondary: #94a3b8;
+        --glass-bg: rgba(30, 41, 59, 0.7);
+        --glass-border: rgba(51, 65, 85, 0.5);
+    }
+
+    body[data-theme="light"] {
+        --chart-bg: #ffffff;
+        --chart-border: #e2e8f0;
+        --success-primary: #059669;
+        --success-secondary: #10b981;
+        --danger-primary: #dc2626;
+        --danger-secondary: #ef4444;
+        --warning-primary: #d97706;
+        --warning-secondary: #f59e0b;
+        --info-primary: #2563eb;
+        --info-secondary: #3b82f6;
+        --purple-primary: #7c3aed;
+        --purple-secondary: #8b5cf6;
+        --card-solid: #ffffff;
+        --card-solid-hover: #f8fafc;
+        --text-emphasis: #0f172a;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --glass-bg: rgba(255, 255, 255, 0.9);
+        --glass-border: rgba(226, 232, 240, 0.8);
+    }
+
+    /* Enhanced Animations */
+    @@keyframes fadeInUp {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    @@keyframes slideInRight {
+        from
+
+    {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    }
+
+    @@keyframes pulseGlow {
+        0%, 100%
+
+    {
+        box-shadow: 0 0 5px rgba(139, 92, 246, 0.3);
+    }
+
+    50% {
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.6), 0 0 30px rgba(139, 92, 246, 0.3);
+    }
+
+    }
+
+    @@keyframes countUp {
+        from
+
+    {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    }
+
+    @@keyframes progressShimmer {
+        0%
+
+    {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+
+    }
+
+    @@keyframes pulse {
+        0%, 100%
+
+    {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.7;
+        transform: scale(1.05);
+    }
+
+    }
+
+    @@keyframes fadeInConsole {
+        to
+
+    {
+        opacity: 1;
+    }
+
+    }
+
+    @@keyframes bounce {
+        0%, 20%, 53%, 80%, 100%
+
+    {
+        transform: translate3d(0,0,0);
+    }
+
+    40%, 43% {
+        transform: translate3d(0, -8px, 0);
+    }
+
+    70% {
+        transform: translate3d(0, -4px, 0);
+    }
+
+    90% {
+        transform: translate3d(0, -2px, 0);
+    }
+
+    }
+
+    @@keyframes rocketLaunch {
+        0%
+
+    {
+        transform: translateY(0) rotate(-10deg);
+    }
+
+    25% {
+        transform: translateY(-8px) rotate(5deg);
+    }
+
+    50% {
+        transform: translateY(-15px) rotate(10deg);
+    }
+
+    75% {
+        transform: translateY(-8px) rotate(-5deg);
+    }
+
+    100% {
+        transform: translateY(0) rotate(-10deg);
+    }
+
+    }
+
+    /* Animation Classes */
+    .animate-fade-in {
+        animation: fadeInUp 0.8s ease-out forwards;
+        opacity: 0;
+    }
+
+    .animate-slide-in {
+        animation: slideInRight 0.6s ease-out forwards;
+        opacity: 0;
+    }
+
+    .animate-pulse-glow {
+        animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+    .animate-bounce {
+        animation: bounce 2s infinite;
+    }
+
+    .animate-rocket {
+        animation: rocketLaunch 3s ease-in-out infinite;
+        display: inline-block;
+        transform-origin: center bottom;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .dashboard-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .dashboard-card.solid {
+            background: var(--card-solid);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border: 1px solid var(--chart-border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+            .dashboard-card.solid:hover {
+                background: var(--card-solid-hover);
+                transform: translateY(-4px) scale(1.02);
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+    /* Grid Sizing Classes */
+    .col-span-12 {
+        grid-column: span 12;
+    }
+
+    .col-span-8 {
+        grid-column: span 8;
+    }
+
+    .col-span-6 {
+        grid-column: span 6;
+    }
+
+    .col-span-4 {
+        grid-column: span 4;
+    }
+
+    .col-span-3 {
+        grid-column: span 3;
+    }
+
+    @@media (max-width: 1200px) {
+        .col-span-8
+
+    {
+        grid-column: span 12;
+    }
+
+    .col-span-6 {
+        grid-column: span 6;
+    }
+
+    .col-span-4 {
+        grid-column: span 6;
+    }
+
+    .col-span-3 {
+        grid-column: span 6;
+    }
+
+    }
+
+    @@media (max-width: 768px) {
+        .col-span-6
+
+    {
+        grid-column: span 12;
+    }
+
+    .col-span-4 {
+        grid-column: span 12;
+    }
+
+    .col-span-3 {
+        grid-column: span 12;
+    }
+
+    }
+
+    /* Welcome Section */
+    .welcome-section {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: linear-gradient(135deg, var(--glass-bg), rgba(139, 92, 246, 0.08));
+        margin-bottom: 2rem;
+        border-radius: 20px;
+    }
+
+    .welcome-title {
+        font-family: var(--font-primary);
+        font-size: 3rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.75rem;
+        letter-spacing: -0.02em;
+        animation: fadeInUp 0.8s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .welcome-emoji {
+        font-size: 3.5rem;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+    }
+
+    .welcome-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.25rem;
+        font-weight: 500;
+        animation: fadeInUp 0.8s ease 0.2s both;
+        letter-spacing: -0.01em;
+    }
+
+    /* Enhanced KPI Cards */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+        background: var(--card-solid);
+        border: 1px solid var(--chart-border);
+        border-radius: 16px;
+        padding: 1.75rem;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        cursor: pointer;
+    }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--kpi-gradient);
+        }
+
+        .kpi-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .kpi-card:hover::after {
+            left: 100%;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .kpi-card.success {
+            --kpi-gradient: linear-gradient(90deg, var(--success-primary), var(--success-secondary));
+        }
+
+        .kpi-card.danger {
+            --kpi-gradient: linear-gradient(90deg, var(--danger-primary), var(--danger-secondary));
+        }
+
+        .kpi-card.warning {
+            --kpi-gradient: linear-gradient(90deg, var(--warning-primary), var(--warning-secondary));
+        }
+
+        .kpi-card.info {
+            --kpi-gradient: linear-gradient(90deg, var(--info-primary), var(--info-secondary));
+        }
+
+        .kpi-card.purple {
+            --kpi-gradient: linear-gradient(90deg, var(--purple-primary), var(--purple-secondary));
+        }
+
+    .kpi-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .kpi-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        color: white;
+        background: var(--kpi-gradient);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+    }
+
+        .kpi-icon:hover {
+            transform: scale(1.1) rotate(5deg);
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+
+    .kpi-value {
+        font-family: var(--font-primary);
+        font-size: 3rem;
+        font-weight: 800;
+        color: var(--text-emphasis);
+        line-height: 1;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
+        transition: all 0.3s ease;
+    }
+
+        .kpi-value.counting {
+            animation: countUp 0.6s ease-out;
+        }
+
+    .kpi-label {
+        color: var(--text-secondary);
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+    }
+
+    .kpi-trend {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+        .kpi-trend:hover {
+            transform: translateX(4px);
+        }
+
+    .trend-up {
+        color: var(--success-primary);
+    }
+
+        .trend-up i {
+            animation: bounce 2s infinite;
+        }
+
+    .trend-down {
+        color: var(--danger-primary);
+    }
+
+    /* Enhanced Card Titles */
+    .card-title {
+        font-family: var(--font-primary);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-emphasis);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        letter-spacing: -0.01em;
+        position: relative;
+    }
+
+        .card-title i {
+            color: var(--accent-primary);
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .card-title:hover i {
+            transform: scale(1.2) rotate(10deg);
+            color: var(--accent-secondary);
+        }
+
+    /* Live Indicator */
+    .live-indicator {
+        width: 8px;
+        height: 8px;
+        background: var(--success-primary);
+        border-radius: 50%;
+        margin-left: auto;
+        animation: pulse 2s infinite;
+        box-shadow: 0 0 10px var(--success-primary);
+    }
+
+    /* Chart Containers */
+    .chart-container {
+        position: relative;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+        .chart-container:hover {
+            transform: scale(1.02);
+        }
+
+    .chart-small {
+        height: 200px;
+    }
+
+    .chart-medium {
+        height: 320px;
+    }
+
+    .chart-large {
+        height: 400px;
+    }
+
+    /* Enhanced Build Progress - NO SIDE SCROLL */
+    .build-status-container {
+        max-height: 400px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 0.5rem;
+    }
+
+    .build-progress {
+        background: var(--card-solid);
+        border: 1px solid var(--chart-border);
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+        .build-progress::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .build-progress:hover::before {
+            left: 100%;
+        }
+
+        .build-progress:hover {
+            background: var(--card-solid-hover);
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            z-index: 1;
+        }
+
+    .build-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+        gap: 1rem;
+    }
+
+    .build-details {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .build-id {
+        font-family: var(--font-primary);
+        font-weight: 700;
+        color: var(--text-emphasis);
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        margin-bottom: 0.25rem;
+    }
+
+    .build-progress:hover .build-id {
+        color: var(--accent-primary);
+    }
+
+    .build-commit {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        word-break: break-all;
+        line-height: 1.4;
+    }
+
+    .build-status {
+        padding: 0.375rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+        .build-status::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .build-status:hover::before {
+            left: 100%;
+        }
+
+    .status-running {
+        background: linear-gradient(135deg, var(--info-primary), var(--info-secondary));
+        color: white;
+        animation: pulseGlow 2s ease-in-out infinite;
+    }
+
+    .status-queued {
+        background: linear-gradient(135deg, var(--warning-primary), var(--warning-secondary));
+        color: white;
+    }
+
+    .status-success {
+        background: linear-gradient(135deg, var(--success-primary), var(--success-secondary));
+        color: white;
+    }
+
+    .status-failed {
+        background: linear-gradient(135deg, var(--danger-primary), var(--danger-secondary));
+        color: white;
+    }
+
+    .progress-bar-container {
+        background: var(--chart-border);
+        border-radius: 8px;
+        height: 8px;
+        overflow: hidden;
+        margin-bottom: 0.75rem;
+        position: relative;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--info-primary), var(--info-secondary));
+        border-radius: 8px;
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .progress-bar.running::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: progressShimmer 2s infinite;
+        }
+
+    .eta-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    /* Enhanced Timeline with better spacing - NO SIDE SCROLL */
+    .timeline {
+        max-height: 400px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        position: relative;
+        padding-right: 0.5rem;
+    }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 18px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--chart-border), transparent);
+        }
+
+    .timeline-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1.25rem 0;
+        border-bottom: 1px solid var(--chart-border);
+        position: relative;
+        transition: all 0.3s ease;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+        .timeline-item:hover {
+            transform: translateX(4px);
+            background: rgba(139, 92, 246, 0.05);
+            border-radius: 8px;
+            padding-left: 1rem;
+            margin-left: -1rem;
+            margin-right: -1rem;
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+    .timeline-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: white;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 1;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+    }
+
+        .timeline-icon:hover {
+            transform: scale(1.2);
+            animation: pulseGlow 1.5s ease-in-out infinite;
+        }
+
+        .timeline-icon.success {
+            background: linear-gradient(135deg, var(--success-primary), var(--success-secondary));
+        }
+
+        .timeline-icon.danger {
+            background: linear-gradient(135deg, var(--danger-primary), var(--danger-secondary));
+        }
+
+        .timeline-icon.warning {
+            background: linear-gradient(135deg, var(--warning-primary), var(--warning-secondary));
+        }
+
+        .timeline-icon.info {
+            background: linear-gradient(135deg, var(--info-primary), var(--info-secondary));
+        }
+
+    .timeline-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .timeline-title {
+        font-weight: 600;
+        color: var(--text-emphasis);
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        line-height: 1.4;
+        word-break: break-word;
+    }
+
+    .timeline-item:hover .timeline-title {
+        color: var(--accent-primary);
+    }
+
+    .timeline-time {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .timeline-meta {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin-top: 0.25rem;
+        font-family: var(--font-mono);
+    }
+
+    /* Enhanced Environment Cards */
+    .environment-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .env-card {
+        background: var(--card-solid);
+        border: 1px solid var(--chart-border);
+        border-radius: 12px;
+        padding: 1.25rem;
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .env-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .env-card:hover::before {
+            left: 100%;
+        }
+
+        .env-card:hover {
+            transform: translateY(-6px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+    .env-status {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        margin: 0 auto 0.75rem;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+        .env-status::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            opacity: 0.3;
+            animation: pulse 2s infinite;
+        }
+
+    .env-card:hover .env-status {
+        transform: scale(1.3);
+    }
+
+    .env-status.online {
+        background: var(--success-primary);
+        color: var(--success-primary);
+        box-shadow: 0 0 10px var(--success-primary);
+    }
+
+    .env-status.warning {
+        background: var(--warning-primary);
+        color: var(--warning-primary);
+        box-shadow: 0 0 10px var(--warning-primary);
+    }
+
+    .env-status.offline {
+        background: var(--danger-primary);
+        color: var(--danger-primary);
+        box-shadow: 0 0 10px var(--danger-primary);
+    }
+
+    .env-name {
+        font-weight: 700;
+        color: var(--text-emphasis);
+        margin-bottom: 0.75rem;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+    }
+
+    .env-card:hover .env-name {
+        color: var(--accent-primary);
+    }
+
+    .env-info {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+
+        .env-info div {
+            margin-bottom: 0.25rem;
+            transition: all 0.3s ease;
+        }
+
+    .env-card:hover .env-info div {
+        color: var(--text-primary);
+    }
+
+    /* Enhanced Console */
+    .console {
+        background: #0d1117;
+        border-radius: 12px;
+        padding: 1.25rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: #58a6ff;
+        height: 300px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        border: 1px solid #21262d;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+        .console:hover {
+            box-shadow: 0 0 20px rgba(88, 166, 255, 0.3);
+        }
+
+        .console::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: linear-gradient(180deg, #0d1117, transparent);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+    .console-line {
+        margin-bottom: 0.25rem;
+        opacity: 0;
+        animation: fadeInConsole 0.5s ease forwards;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        padding: 2px 4px;
+        border-radius: 4px;
+        word-break: break-all;
+    }
+
+        .console-line:hover {
+            background: rgba(88, 166, 255, 0.1);
+            transform: translateX(4px);
+        }
+
+        .console-line.success {
+            color: #7ee787;
+            text-shadow: 0 0 5px #7ee787;
+        }
+
+        .console-line.error {
+            color: #f85149;
+            text-shadow: 0 0 5px #f85149;
+        }
+
+        .console-line.warning {
+            color: #f0883e;
+            text-shadow: 0 0 5px #f0883e;
+        }
+
+    /* Enhanced Security Badges */
+    .security-summary {
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .security-count {
+        font-size: 3rem;
+        font-weight: 800;
+        color: var(--text-emphasis);
+        margin-bottom: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+        .security-count:hover {
+            transform: scale(1.1);
+            animation: countUp 0.6s ease-out;
+        }
+
+    .security-badges {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+
+    .security-badge {
+        padding: 0.75rem;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-align: center;
+        letter-spacing: 0.05em;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .security-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .security-badge:hover::before {
+            left: 100%;
+        }
+
+        .security-badge:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .security-badge.critical {
+            background: linear-gradient(135deg, var(--danger-primary), var(--danger-secondary));
+            color: white;
+        }
+
+        .security-badge.high {
+            background: linear-gradient(135deg, var(--warning-primary), var(--warning-secondary));
+            color: white;
+        }
+
+        .security-badge.medium {
+            background: linear-gradient(135deg, var(--info-primary), var(--info-secondary));
+            color: white;
+        }
+
+        .security-badge.low {
+            background: linear-gradient(135deg, var(--success-primary), var(--success-secondary));
+            color: white;
+        }
+
+    /* Enhanced Artifacts */
+    .artifact-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: var(--card-solid);
+        border: 1px solid var(--chart-border);
+        border-radius: 10px;
+        margin-bottom: 0.75rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .artifact-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .artifact-item:hover::before {
+            left: 100%;
+        }
+
+        .artifact-item:hover {
+            background: var(--card-solid-hover);
+            transform: translateX(10px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+    .artifact-name {
+        font-weight: 600;
+        color: var(--text-emphasis);
+        margin-bottom: 0.25rem;
+        font-family: var(--font-mono);
+        transition: all 0.3s ease;
+    }
+
+    .artifact-item:hover .artifact-name {
+        color: var(--accent-primary);
+    }
+
+    .artifact-meta {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+    }
+
+    .download-btn {
+        padding: 0.5rem 1rem;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 0.8rem;
+        font-weight: 600;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .download-btn:hover::before {
+            left: 100%;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.4);
+        }
+
+    /* Enhanced Queue Items with better spacing - NO SIDE SCROLL */
+    .queue-container {
+        max-height: 350px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 0.5rem;
+    }
+
+    .queue-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem;
+        background: var(--card-solid);
+        border: 1px solid var(--chart-border);
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+        .queue-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .queue-item:hover::before {
+            left: 100%;
+        }
+
+        .queue-item:hover {
+            background: var(--card-solid-hover);
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+    .queue-info {
+        flex: 1;
+        min-width: 0;
+        margin-right: 1rem;
+    }
+
+    .queue-title {
+        font-weight: 700;
+        color: var(--text-emphasis);
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .queue-item:hover .queue-title {
+        color: var(--accent-primary);
+    }
+
+    .queue-meta {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        line-height: 1.4;
+    }
+
+    .priority-badge {
+        padding: 0.375rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+        .priority-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .priority-badge:hover::before {
+            left: 100%;
+        }
+
+        .priority-badge:hover {
+            transform: scale(1.1);
+        }
+
+    .priority-high {
+        background: linear-gradient(135deg, var(--danger-primary), var(--danger-secondary));
+        color: white;
+        animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+    .priority-medium {
+        background: linear-gradient(135deg, var(--warning-primary), var(--warning-secondary));
+        color: white;
+    }
+
+    .priority-low {
+        background: linear-gradient(135deg, var(--info-primary), var(--info-secondary));
+        color: white;
+    }
+
+    /* Enhanced Deploy Button */
+    .deploy-btn {
+        width: 100%;
+        padding: 1.25rem 2rem;
+        background: linear-gradient(135deg, var(--success-primary), var(--success-secondary));
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+        .deploy-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .deploy-btn:hover::before {
+            left: 100%;
+        }
+
+        .deploy-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(16, 185, 129, 0.4);
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+
+        .deploy-btn:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+    /* HORIZONTAL System Metrics Layout */
+    .system-metrics-container {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .metrics-left {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .metrics-right {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .metric-card {
+        text-align: center;
+        padding: 1rem;
+        background: var(--card-solid);
+        border: 1px solid var(--chart-border);
+        border-radius: 10px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .metric-card:hover::before {
+            left: 100%;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+    .metric-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-emphasis);
+        margin-bottom: 0.25rem;
+        transition: all 0.3s ease;
+    }
+
+    .metric-card:hover .metric-value {
+        color: var(--accent-primary);
+        animation: countUp 0.6s ease-out;
+    }
+
+    .metric-label {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* Live Metrics Chart */
+    .live-metrics-container {
+        height: 250px;
+        background: var(--card-solid);
+        border: 1px solid var(--chart-border);
+        border-radius: 8px;
+        padding: 1rem;
+    }
+
+    /* Enhanced Filter Buttons */
+    .filter-buttons {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .filter-btn {
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--chart-border);
+        border-radius: 8px;
+        background: var(--card-solid);
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .filter-btn:hover::before {
+            left: 100%;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .filter-btn:hover:not(.active) {
+            background: var(--card-solid-hover);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+    /* Responsive adjustments for system metrics */
+    @@media (max-width: 1024px) {
+        .system-metrics-container
+
+    {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .metrics-right {
+        order: -1;
+    }
+
+    .live-metrics-container {
+        height: 200px;
+    }
+
+    }
+
+    /* Scrollbar Styling */
+    .scrollbar-thin::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar-track {
+        background: var(--chart-border);
+        border-radius: 3px;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+        background: var(--text-secondary);
+        border-radius: 3px;
+        transition: all 0.3s ease;
+    }
+
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+            background: var(--text-primary);
+            box-shadow: 0 0 5px var(--accent-primary);
+        }
+
+    /* Fade-in animation for page load */
+    .fade-in {
+        animation: fadeInUp 0.6s ease forwards;
+    }
+
+    /* Staggered animations */
+    .kpi-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .kpi-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .kpi-card:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .kpi-card:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+
+    .kpi-card:nth-child(5) {
+        animation-delay: 0.5s;
+    }
+
+    .kpi-card:nth-child(6) {
+        animation-delay: 0.6s;
+    }
+
+    .dashboard-card:nth-child(1) {
+        animation-delay: 0.7s;
+    }
+
+    .dashboard-card:nth-child(2) {
+        animation-delay: 0.8s;
+    }
+
+    .dashboard-card:nth-child(3) {
+        animation-delay: 0.9s;
+    }
+
+    .dashboard-card:nth-child(4) {
+        animation-delay: 1.0s;
+    }
+</style>
+
+<!-- Animated Welcome Section with Entrance and Gradient -->
+<style>
+    @@keyframes gradientAnimation {
+        0%
+
+    {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+
+    }
+
+    @@keyframes fadeSlideIn {
+        0%
+
+    {
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    }
+
+    .welcome-section {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(139, 92, 246, 0.08));
+        margin-bottom: 2rem;
+        border-radius: 20px;
+        animation: fadeSlideIn 1.2s ease-out;
+    }
+
+    .welcome-title {
+        font-family: 'Inter', sans-serif;
+        font-size: 3rem;
+        font-weight: 800;
+        background: linear-gradient(45deg, #f3ec78, #af4261, #8b5cf6);
+        background-size: 300% 300%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: gradientAnimation 6s ease infinite;
+        margin-bottom: 0.75rem;
+        letter-spacing: -0.02em;
+        display: inline-block;
+    }
+
+    .welcome-subtitle {
+        color: var(--text-secondary, #94a3b8);
+        font-size: 1.25rem;
+        font-weight: 500;
+        opacity: 0;
+        animation: fadeSlideIn 1.2s ease-out 0.2s forwards;
+        letter-spacing: -0.01em;
+        animation-delay: 0.6s;
+    }
+</style>
+
+<div class="dashboard-card welcome-section col-span-12">
+    <h1 class="welcome-title">Welcome back, Alex</h1>
+    <p class="welcome-subtitle">Here's what's happening with your pipelines today</p>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="kpi-grid">
+    <div class="kpi-card success animate-fade-in">
+        <div class="kpi-header">
+            <div class="kpi-icon">
+                <i class="fas fa-project-diagram"></i>
+            </div>
+        </div>
+        <div class="kpi-value" data-target="24">0</div>
+        <div class="kpi-label">Total Pipelines</div>
+        <div class="kpi-trend trend-up">
+            <i class="fas fa-arrow-up"></i>
+            <span>+12% from last week</span>
+        </div>
+    </div>
+
+    <div class="kpi-card success animate-fade-in">
+        <div class="kpi-header">
+            <div class="kpi-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+        </div>
+        <div class="kpi-value" data-target="156">0</div>
+        <div class="kpi-label">Successful Builds</div>
+        <div class="kpi-trend trend-up">
+            <i class="fas fa-arrow-up"></i>
+            <span>+8% from yesterday</span>
+        </div>
+    </div>
+
+    <div class="kpi-card danger animate-fade-in">
+        <div class="kpi-header">
+            <div class="kpi-icon">
+                <i class="fas fa-times-circle"></i>
+            </div>
+        </div>
+        <div class="kpi-value" data-target="12">0</div>
+        <div class="kpi-label">Failed Builds</div>
+        <div class="kpi-trend trend-down">
+            <i class="fas fa-arrow-down"></i>
+            <span>-15% from yesterday</span>
+        </div>
+    </div>
+
+    <div class="kpi-card warning animate-fade-in">
+        <div class="kpi-header">
+            <div class="kpi-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+        </div>
+        <div class="kpi-value" data-target="8">0</div>
+        <div class="kpi-label">Pending Jobs</div>
+        <div class="kpi-trend">
+            <i class="fas fa-minus"></i>
+            <span>No change</span>
+        </div>
+    </div>
+
+    <div class="kpi-card info animate-fade-in">
+        <div class="kpi-header">
+            <div class="kpi-icon">
+                <i class="fas fa-vial"></i>
+            </div>
+        </div>
+        <div class="kpi-value" data-target="1247">0</div>
+        <div class="kpi-label">Tests Passed</div>
+        <div class="kpi-trend trend-up">
+            <i class="fas fa-arrow-up"></i>
+            <span>+5% from last run</span>
+        </div>
+    </div>
+
+    <div class="kpi-card purple animate-fade-in">
+        <div class="kpi-header">
+            <div class="kpi-icon">
+                <i class="fas fa-rocket"></i>
+            </div>
+        </div>
+        <div class="kpi-value" data-target="42">0</div>
+        <div class="kpi-label">Deployments Completed</div>
+        <div class="kpi-trend trend-up">
+            <i class="fas fa-arrow-up"></i>
+            <span>+3 today</span>
+        </div>
+    </div>
+</div>
+
+<!-- Main Dashboard Grid -->
+<div class="dashboard-grid">
+    <!-- Live Build Status with Scrolling -->
+    <div class="dashboard-card col-span-8 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-play-circle"></i>
+            Live Build Status
+            <div class="live-indicator"></div>
+        </h3>
+
+        <div class="build-status-container scrollbar-thin">
+            <div class="build-progress">
+                <div class="build-info">
+                    <div class="build-details">
+                        <div class="build-id">Build #2847</div>
+                        <div class="build-commit">feat: add user authentication module (a7b3c9d2)</div>
+                    </div>
+                    <div class="build-status status-running">Running</div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar running" style="width: 65%;" id="progress-1"></div>
+                </div>
+                <div class="eta-info">
+                    <span>65% Complete</span>
+                    <span class="eta-time">ETA: 3m 42s</span>
+                </div>
+            </div>
+
+            <div class="build-progress">
+                <div class="build-info">
+                    <div class="build-details">
+                        <div class="build-id">Build #2846</div>
+                        <div class="build-commit">fix: resolve database connection timeout (e4f5g6h7)</div>
+                    </div>
+                    <div class="build-status status-queued">Queued</div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 0%;"></div>
+                </div>
+                <div class="eta-info">
+                    <span>Waiting in queue</span>
+                    <span>Position: #2</span>
+                </div>
+            </div>
+
+            <div class="build-progress">
+                <div class="build-info">
+                    <div class="build-details">
+                        <div class="build-id">Build #2845</div>
+                        <div class="build-commit">test: update unit test coverage (i8j9k0l1)</div>
+                    </div>
+                    <div class="build-status status-success">Success</div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 100%; background: linear-gradient(90deg, var(--success-primary), var(--success-secondary));"></div>
+                </div>
+                <div class="eta-info">
+                    <span>100% Complete</span>
+                    <span>Duration: 4m 23s</span>
+                </div>
+            </div>
+
+            <div class="build-progress">
+                <div class="build-info">
+                    <div class="build-details">
+                        <div class="build-id">Build #2844</div>
+                        <div class="build-commit">refactor: optimize database queries (m2n3o4p5)</div>
+                    </div>
+                    <div class="build-status status-failed">Failed</div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 45%; background: linear-gradient(90deg, var(--danger-primary), var(--danger-secondary));"></div>
+                </div>
+                <div class="eta-info">
+                    <span>Failed at 45%</span>
+                    <span>Duration: 2m 15s</span>
+                </div>
+            </div>
+
+            <div class="build-progress">
+                <div class="build-info">
+                    <div class="build-details">
+                        <div class="build-id">Build #2843</div>
+                        <div class="build-commit">docs: update API documentation (q6r7s8t9)</div>
+                    </div>
+                    <div class="build-status status-queued">Queued</div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 0%;"></div>
+                </div>
+                <div class="eta-info">
+                    <span>Waiting in queue</span>
+                    <span>Position: #3</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Timeline with Better Spacing -->
+    <div class="dashboard-card col-span-4 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-history"></i>
+            Recent Activity
+        </h3>
+        <div class="timeline scrollbar-thin">
+            <div class="timeline-item animate-slide-in">
+                <div class="timeline-icon success">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-title">Pipeline #2847 completed successfully</div>
+                    <div class="timeline-time">2 minutes ago</div>
+                    <div class="timeline-meta">by john.doe • main branch</div>
+                </div>
+            </div>
+            <div class="timeline-item animate-slide-in">
+                <div class="timeline-icon danger">
+                    <i class="fas fa-times"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-title">Build #2845 failed - Unit tests timeout</div>
+                    <div class="timeline-time">15 minutes ago</div>
+                    <div class="timeline-meta">by jane.smith • feature/auth</div>
+                </div>
+            </div>
+            <div class="timeline-item animate-slide-in">
+                <div class="timeline-icon info">
+                    <i class="fas fa-play"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-title">Pipeline triggered by webhook</div>
+                    <div class="timeline-time">32 minutes ago</div>
+                    <div class="timeline-meta">GitHub push event • develop</div>
+                </div>
+            </div>
+            <div class="timeline-item animate-slide-in">
+                <div class="timeline-icon warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-title">Deployment to staging delayed</div>
+                    <div class="timeline-time">1 hour ago</div>
+                    <div class="timeline-meta">Resource constraints detected</div>
+                </div>
+            </div>
+            <div class="timeline-item animate-slide-in">
+                <div class="timeline-icon success">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-title">Production deployment completed</div>
+                    <div class="timeline-time">2 hours ago</div>
+                    <div class="timeline-meta">v2.1.4 • by mike.wilson</div>
+                </div>
+            </div>
+            <div class="timeline-item animate-slide-in">
+                <div class="timeline-icon info">
+                    <i class="fas fa-code-branch"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-title">New feature branch created</div>
+                    <div class="timeline-time">3 hours ago</div>
+                    <div class="timeline-meta">feature/payment-gateway</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Build Trend Chart with Grid -->
+    <div class="dashboard-card solid col-span-6 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-chart-line"></i>
+            Weekly Build Trend
+        </h3>
+        <div class="chart-container chart-medium">
+            <canvas id="buildTrendChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Build Success Rate Pie Chart -->
+    <div class="dashboard-card solid col-span-3 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-chart-pie"></i>
+            Build Success Rate
+        </h3>
+        <div class="chart-container chart-medium">
+            <canvas id="successRateChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Pipeline Performance Bar Chart with Better Spacing -->
+    <div class="dashboard-card solid col-span-3 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-chart-bar"></i>
+            Pipeline Performance
+        </h3>
+        <div class="chart-container chart-medium">
+            <canvas id="performanceChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Environment Health -->
+    <div class="dashboard-card col-span-6 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-server"></i>
+            Environment Health
+        </h3>
+        <div class="environment-grid">
+            <div class="env-card">
+                <div class="env-status online"></div>
+                <div class="env-name">Production</div>
+                <div class="env-info">
+                    <div><strong>Uptime:</strong> 99.9%</div>
+                    <div><strong>Response:</strong> 120ms</div>
+                    <div><strong>Last deploy:</strong> 2h ago</div>
+                </div>
+            </div>
+            <div class="env-card">
+                <div class="env-status warning"></div>
+                <div class="env-name">Staging</div>
+                <div class="env-info">
+                    <div><strong>Uptime:</strong> 98.2%</div>
+                    <div><strong>Response:</strong> 340ms</div>
+                    <div><strong>Last deploy:</strong> 30m ago</div>
+                </div>
+            </div>
+            <div class="env-card">
+                <div class="env-status online"></div>
+                <div class="env-name">QA</div>
+                <div class="env-info">
+                    <div><strong>Uptime:</strong> 99.5%</div>
+                    <div><strong>Response:</strong> 89ms</div>
+                    <div><strong>Last deploy:</strong> 4h ago</div>
+                </div>
+            </div>
+            <div class="env-card">
+                <div class="env-status offline"></div>
+                <div class="env-name">Development</div>
+                <div class="env-info">
+                    <div><strong>Uptime:</strong> 95.1%</div>
+                    <div><strong>Response:</strong> N/A</div>
+                    <div><strong>Last deploy:</strong> 1d ago</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deployment Timeline Chart -->
+    <div class="dashboard-card solid col-span-6 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-rocket"></i>
+            Deployment Timeline
+        </h3>
+        <div class="chart-container chart-medium">
+            <canvas id="deploymentChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Test Report Summary -->
+    <div class="dashboard-card solid col-span-4 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-flask"></i>
+            Test Report Summary
+        </h3>
+        <div class="chart-container chart-small">
+            <canvas id="testChart"></canvas>
+        </div>
+        <div style="margin-top: 1rem; font-size: 0.9rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span>Total Tests:</span>
+                <span style="font-weight: 700;" class="counter" data-target="1259">0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span>Failed Tests:</span>
+                <span style="font-weight: 700; color: var(--danger-primary);" class="counter" data-target="12">0</span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 1rem;">
+                <strong>Top Failing Tests:</strong><br>
+                • UserAuthenticationTest.testLoginValidation<br>
+                • DatabaseConnectionTest.testTimeout<br>
+                • APIEndpointTest.testRateLimit
+            </div>
+        </div>
+    </div>
+
+    <!-- Build Queue Feed with Better Spacing -->
+    <div class="dashboard-card col-span-4 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-list"></i>
+            Build Queue
+        </h3>
+        <div class="queue-container scrollbar-thin">
+            <div class="queue-item">
+                <div class="queue-info">
+                    <div class="queue-title">Frontend Build - React App</div>
+                    <div class="queue-meta">Triggered by: john.doe<br>Source: Push to main<br>Est. start: 2m</div>
+                </div>
+                <div class="priority-badge priority-high">High</div>
+            </div>
+            <div class="queue-item">
+                <div class="queue-info">
+                    <div class="queue-title">Backend API - Node.js</div>
+                    <div class="queue-meta">Triggered by: webhook<br>Source: PR merge<br>Est. start: 5m</div>
+                </div>
+                <div class="priority-badge priority-medium">Medium</div>
+            </div>
+            <div class="queue-item">
+                <div class="queue-info">
+                    <div class="queue-title">Database Migration</div>
+                    <div class="queue-meta">Triggered by: scheduler<br>Source: Nightly job<br>Est. start: 15m</div>
+                </div>
+                <div class="priority-badge priority-low">Low</div>
+            </div>
+            <div class="queue-item">
+                <div class="queue-info">
+                    <div class="queue-title">Mobile App - Android</div>
+                    <div class="queue-meta">Triggered by: jane.smith<br>Source: Feature branch<br>Est. start: 8m</div>
+                </div>
+                <div class="priority-badge priority-medium">Medium</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Scanner Status -->
+    <div class="dashboard-card col-span-4 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-shield-alt"></i>
+            Security Scanner
+        </h3>
+        <div class="security-summary">
+            <div class="security-count counter" data-target="23">0</div>
+            <div style="color: var(--text-secondary); font-weight: 600;">Total Vulnerabilities Found</div>
+        </div>
+        <div class="security-badges">
+            <div class="security-badge critical">2 Critical</div>
+            <div class="security-badge high">5 High</div>
+            <div class="security-badge medium">8 Medium</div>
+            <div class="security-badge low">8 Low</div>
+        </div>
+        <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-secondary); text-align: center;">
+            <strong>Last scan:</strong> 4 hours ago
+        </div>
+    </div>
+
+    <!-- Artifacts Panel -->
+    <div class="dashboard-card col-span-6 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-archive"></i>
+            Build Artifacts
+        </h3>
+        <div class="scrollbar-thin" style="max-height: 300px; overflow-y: auto; overflow-x: hidden;">
+            <div class="artifact-item">
+                <div class="artifact-info">
+                    <div class="artifact-name">webapp-v2.1.4.zip</div>
+                    <div class="artifact-meta">Size: 12.4 MB • Hash: a7b3c9d2 • Build #2847</div>
+                </div>
+                <button class="download-btn" onclick="downloadArtifact('webapp-v2.1.4.zip')">
+                    <i class="fas fa-download"></i> Download
+                </button>
+            </div>
+            <div class="artifact-item">
+                <div class="artifact-info">
+                    <div class="artifact-name">api-docs-v2.1.4.pdf</div>
+                    <div class="artifact-meta">Size: 2.1 MB • Hash: e4f5g6h7 • Build #2847</div>
+                </div>
+                <button class="download-btn" onclick="downloadArtifact('api-docs-v2.1.4.pdf')">
+                    <i class="fas fa-download"></i> Download
+                </button>
+            </div>
+            <div class="artifact-item">
+                <div class="artifact-info">
+                    <div class="artifact-name">test-reports.html</div>
+                    <div class="artifact-meta">Size: 847 KB • Hash: i8j9k0l1 • Build #2846</div>
+                </div>
+                <button class="download-btn" onclick="downloadArtifact('test-reports.html')">
+                    <i class="fas fa-download"></i> Download
+                </button>
+            </div>
+            <div class="artifact-item">
+                <div class="artifact-info">
+                    <div class="artifact-name">docker-image-v2.1.4.tar</div>
+                    <div class="artifact-meta">Size: 245 MB • Hash: m2n3o4p5 • Build #2847</div>
+                </div>
+                <button class="download-btn" onclick="downloadArtifact('docker-image-v2.1.4.tar')">
+                    <i class="fas fa-download"></i> Download
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logs/Live Feed Console -->
+    <div class="dashboard-card col-span-6 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-terminal"></i>
+            Live Console Feed
+            <button style="margin-left: auto; padding: 0.375rem 0.75rem; background: var(--card-solid); border: 1px solid var(--chart-border); border-radius: 6px; color: var(--text-secondary); cursor: pointer; font-size: 0.8rem; font-weight: 600;" onclick="toggleConsole()">
+                <i class="fas fa-pause"></i> Pause
+            </button>
+        </h3>
+        <div class="console scrollbar-thin" id="liveConsole">
+            <div class="console-line">[2024-01-15 14:32:15] INFO: Starting build process...</div>
+            <div class="console-line">[2024-01-15 14:32:16] INFO: Fetching dependencies...</div>
+            <div class="console-line">[2024-01-15 14:32:18] INFO: Installing npm packages...</div>
+            <div class="console-line">[2024-01-15 14:32:22] INFO: Running unit tests...</div>
+            <div class="console-line success">[2024-01-15 14:32:25] SUCCESS: All tests passed (1247/1247)</div>
+            <div class="console-line">[2024-01-15 14:32:26] INFO: Building production bundle...</div>
+            <div class="console-line">[2024-01-15 14:32:30] INFO: Optimizing assets...</div>
+            <div class="console-line">[2024-01-15 14:32:32] INFO: Generating source maps...</div>
+            <div class="console-line success">[2024-01-15 14:32:34] SUCCESS: Build completed successfully</div>
+            <div class="console-line">[2024-01-15 14:32:35] INFO: Preparing deployment package...</div>
+            <div class="console-line warning">[2024-01-15 14:32:36] WARNING: Large bundle size detected</div>
+            <div class="console-line">[2024-01-15 14:32:37] INFO: Compressing assets...</div>
+        </div>
+    </div>
+
+    <!-- Enhanced System Metrics & Actions - HORIZONTAL Layout -->
+    <div class="dashboard-card col-span-12 animate-fade-in">
+        <h3 class="card-title">
+            <i class="fas fa-rocket"></i>
+            System Metrics & Actions
+        </h3>
+
+        <div class="system-metrics-container">
+            <div class="metrics-left">
+                <button class="deploy-btn" onclick="deployToProduction()">
+                    <i class="fas fa-rocket"></i> Deploy to Production
+                </button>
+
+                <div class="live-metrics-container">
+                    <canvas id="liveMetricsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="metrics-right">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="switchMetric('cpu')">CPU Usage</button>
+                    <button class="filter-btn" onclick="switchMetric('memory')">Memory</button>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card" onclick="switchMetric('cpu')">
+                        <div class="metric-value counter" data-target="68">0</div>
+                        <div class="metric-label">CPU Usage %</div>
+                    </div>
+                    <div class="metric-card" onclick="switchMetric('memory')">
+                        <div class="metric-value counter" data-target="74">0</div>
+                        <div class="metric-label">Memory Usage %</div>
+                    </div>
+                </div>
+
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="switchTimeRange('minute')">Min</button>
+                    <button class="filter-btn" onclick="switchTimeRange('hour')">Hour</button>
+                    <button class="filter-btn" onclick="switchTimeRange('day')">Days</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Chart.js default configuration
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.font.weight = '500';
+
+    // Global variables for live metrics
+    let liveMetricsChart;
+    let currentMetric = 'cpu';
+    let currentTimeRange = 'minute';
+    let metricsData = {
+        cpu: {
+            minute: [45, 52, 48, 65, 58, 72, 68, 61, 55, 63, 70, 68],
+            hour: [55, 62, 58, 70, 65, 72, 68, 75, 71, 69, 66, 68],
+            day: [60, 65, 62, 68, 70, 72, 69, 71, 68, 66, 70, 68]
+        },
+        memory: {
+            minute: [65, 68, 72, 70, 75, 78, 74, 71, 69, 73, 76, 74],
+            hour: [70, 72, 75, 73, 78, 80, 76, 74, 72, 75, 78, 74],
+            day: [72, 75, 78, 76, 80, 82, 78, 76, 74, 77, 80, 74]
+        }
+    };
+
+    // Get CSS variables for theming
+    function getCSSVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // API Integration - add to existing script section
+    (function() {
+        // Fetch real data from backend
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/api/dashboard');
+                const data = await response.json();
+                
+                // Update KPI values
+                updateKPIs(data);
+                
+                // Update recent builds
+                updateRecentBuilds(data.recentBuilds);
+                
+                // Update activity timeline
+                updateActivityTimeline(data.recentActivity);
+                
+                // Update environment health
+                updateEnvironmentHealth(data.environmentHealthStatus);
+                
+            } catch (error) {
+                console.error('Failed to load dashboard data:', error);
+            }
+        }
+
+        function updateKPIs(data) {
+            // Update counter elements with real data
+            document.querySelector('[data-target="24"]')?.setAttribute('data-target', data.totalPipelines);
+            document.querySelector('[data-target="156"]')?.setAttribute('data-target', data.successfulBuilds);
+            document.querySelector('[data-target="12"]')?.setAttribute('data-target', data.failedBuilds);
+            document.querySelector('[data-target="8"]')?.setAttribute('data-target', data.pendingJobs);
+            document.querySelector('[data-target="1247"]')?.setAttribute('data-target', data.testsPassed);
+            document.querySelector('[data-target="42"]')?.setAttribute('data-target', data.deploymentsCompleted);
+            
+            // Reinitialize counters
+            initializeCounters();
+        }
+
+        function updateRecentBuilds(builds) {
+            const container = document.querySelector('.build-status-container');
+            if (!container || !builds) return;
+
+            container.innerHTML = builds.slice(0, 5).map(build => `
+                <div class="build-progress">
+                    <div class="build-info">
+                        <div class="build-details">
+                            <div class="build-id">Build #${build.id}</div>
+                            <div class="build-commit">${build.commitMessage} (${build.commitHash})</div>
+                        </div>
+                        <div class="build-status status-${build.status.toLowerCase()}">${build.status}</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar ${build.status === 'Running' ? 'running' : ''}" 
+                             style="width: ${build.progress}%; 
+                                    background: ${build.status === 'Success' ? 'linear-gradient(90deg, var(--success-primary), var(--success-secondary))' : 
+                                                 build.status === 'Failed' ? 'linear-gradient(90deg, var(--danger-primary), var(--danger-secondary))' : 
+                                                 'linear-gradient(90deg, var(--info-primary), var(--info-secondary))'}">
+                        </div>
+                    </div>
+                    <div class="eta-info">
+                        <span>${build.progress}% Complete</span>
+                        <span>${build.status === 'Running' ? 'ETA: 2m 15s' : build.duration || 'Queued'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateActivityTimeline(activities) {
+            const timeline = document.querySelector('.timeline');
+            if (!timeline || !activities) return;
+
+            timeline.innerHTML = activities.map(activity => `
+                <div class="timeline-item animate-slide-in">
+                    <div class="timeline-icon ${activity.iconClass}">
+                        <i class="fas ${activity.icon}"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">${activity.title}</div>
+                        <div class="timeline-time">${activity.timeAgo}</div>
+                        <div class="timeline-meta">${activity.meta}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateEnvironmentHealth(environments) {
+            const grid = document.querySelector('.environment-grid');
+            if (!grid || !environments) return;
+
+            grid.innerHTML = environments.map(env => `
+                <div class="env-card">
+                    <div class="env-status ${env.status}"></div>
+                    <div class="env-name">${env.environment}</div>
+                    <div class="env-info">
+                        <div><strong>Uptime:</strong> ${env.uptimePercentage}%</div>
+                        <div><strong>Response:</strong> ${env.responseTimeMs}ms</div>
+                        <div><strong>Version:</strong> ${env.currentVersion}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load data on page load
+        loadDashboardData();
+
+        // Refresh data every 30 seconds
+        setInterval(loadDashboardData, 30000);
+    })();
+
+    // Enhanced Counter Animation
+    function animateCounter(element) {
+        const target = parseInt(element.getAttribute('data-target'));
+        const duration = 2000;
+        const step = target / (duration / 16);
+        let current = 0;
+
+        const timer = setInterval(() => {
+            current += step;
+            if (current >= target) {
+                element.textContent = target.toLocaleString();
+                element.classList.add('counting');
+                clearInterval(timer);
+            } else {
+                element.textContent = Math.floor(current).toLocaleString();
+            }
+        }, 16);
+    }
+
+    // Initialize counters with intersection observer
+    function initializeCounters() {
+        const counters = document.querySelectorAll('.counter');
+        const observerOptions = {
+            threshold: 0.5,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounter(entry.target);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        counters.forEach(counter => observer.observe(counter));
+    }
+
+    // Progress bar animation
+    function animateProgress() {
+        const progressBar = document.getElementById('progress-1');
+        if (progressBar) {
+            let currentWidth = parseInt(progressBar.style.width);
+            if (currentWidth < 100) {
+                currentWidth += Math.random() * 2;
+                progressBar.style.width = Math.min(currentWidth, 100) + '%';
+
+                // Update ETA
+                const etaElement = progressBar.closest('.build-progress').querySelector('.eta-time');
+                if (etaElement && currentWidth < 100) {
+                    const remainingTime = Math.ceil((100 - currentWidth) * 3.42 / 100);
+                    etaElement.textContent = `ETA: ${remainingTime}m ${Math.floor(Math.random() * 60)}s`;
+                }
+            }
+        }
+    }
+
+    // Console animation
+    let consolePaused = false;
+    function toggleConsole() {
+        consolePaused = !consolePaused;
+        const btn = event.target.closest('button');
+        const icon = btn.querySelector('i');
+        if (consolePaused) {
+            icon.className = 'fas fa-play';
+            btn.innerHTML = '<i class="fas fa-play"></i> Resume';
+        } else {
+            icon.className = 'fas fa-pause';
+            btn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+        }
+    }
+
+    function addConsoleMessage() {
+        if (consolePaused) return;
+
+        const console = document.getElementById('liveConsole');
+        const messages = [
+            'INFO: System monitoring active...',
+            'INFO: Health check passed',
+            'INFO: Cache cleared successfully',
+            'INFO: Database connection stable',
+            'INFO: Memory usage: 68%',
+            'INFO: Network latency: 12ms',
+            'SUCCESS: Backup completed',
+            'WARNING: High CPU usage detected'
+        ];
+
+        const newLine = document.createElement('div');
+        newLine.className = 'console-line';
+        const timestamp = new Date().toLocaleTimeString();
+        const message = messages[Math.floor(Math.random() * messages.length)];
+
+        if (message.includes('SUCCESS')) newLine.classList.add('success');
+        if (message.includes('WARNING')) newLine.classList.add('warning');
+
+        newLine.textContent = `[${timestamp}] ${message}`;
+        console.appendChild(newLine);
+        console.scrollTop = console.scrollHeight;
+
+        // Remove old lines
+        if (console.children.length > 15) {
+            console.removeChild(console.firstChild);
+        }
+    }
+
+    // Artifact download simulation
+    function downloadArtifact(filename) {
+        // Create a temporary notification
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--success-primary), var(--success-secondary));
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            z-index: 1000;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        `;
+        notification.innerHTML = `<i class="fas fa-download"></i> Downloading ${filename}...`;
+
+        document.body.appendChild(notification);
+        setTimeout(() => notification.style.transform = 'translateX(0)', 10);
+
+        setTimeout(() => {
+            notification.style.transform = 'translateX(100%)';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+
+    // Deploy to production simulation
+    function deployToProduction() {
+        const btn = event.target;
+        const originalText = btn.innerHTML;
+
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deploying...';
+        btn.disabled = true;
+        btn.style.background = 'linear-gradient(135deg, var(--warning-primary), var(--warning-secondary))';
+
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-check"></i> Deployed Successfully!';
+            btn.style.background = 'linear-gradient(135deg, var(--success-primary), var(--success-secondary))';
+
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                btn.style.background = '';
+            }, 2000);
+        }, 3000);
+    }
+
+    // Switch metric function
+    function switchMetric(metric) {
+        currentMetric = metric;
+
+        // Update active button
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            if (btn.textContent.toLowerCase().includes(metric)) {
+                btn.classList.add('active');
+            } else if (btn.textContent.toLowerCase().includes('cpu') || btn.textContent.toLowerCase().includes('memory')) {
+                btn.classList.remove('active');
+            }
+        });
+
+        updateLiveMetricsChart();
+    }
+
+    // Switch time range function
+    function switchTimeRange(range) {
+        currentTimeRange = range;
+
+        // Update active button
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            if (btn.textContent.toLowerCase().includes(range.charAt(0))) {
+                btn.classList.add('active');
+            } else if (btn.textContent.includes('Min') || btn.textContent.includes('Hour') || btn.textContent.includes('Day')) {
+                btn.classList.remove('active');
+            }
+        });
+
+        updateLiveMetricsChart();
+    }
+
+    // Update live metrics chart
+    function updateLiveMetricsChart() {
+        if (!liveMetricsChart) return;
+
+        const data = metricsData[currentMetric][currentTimeRange];
+        const labels = currentTimeRange === 'minute' ?
+            ['50s', '40s', '30s', '20s', '10s', 'Now'] :
+            currentTimeRange === 'hour' ?
+            ['50m', '40m', '30m', '20m', '10m', 'Now'] :
+            ['10d', '8d', '6d', '4d', '2d', 'Now'];
+
+        liveMetricsChart.data.labels = labels;
+        liveMetricsChart.data.datasets[0].data = data.slice(-6);
+        liveMetricsChart.data.datasets[0].label = currentMetric === 'cpu' ? 'CPU Usage %' : 'Memory Usage %';
+        liveMetricsChart.data.datasets[0].borderColor = currentMetric === 'cpu' ?
+            getCSSVar('--info-primary') || '#3b82f6' : getCSSVar('--warning-primary') || '#f59e0b';
+        liveMetricsChart.data.datasets[0].backgroundColor = currentMetric === 'cpu' ?
+            (getCSSVar('--info-primary') || '#3b82f6') + '20' : (getCSSVar('--warning-primary') || '#f59e0b') + '20';
+
+        liveMetricsChart.update('active');
+    }
+
+    // Simulate live data updates
+    function updateLiveMetrics() {
+        // Add new data point
+        Object.keys(metricsData).forEach(metric => {
+            Object.keys(metricsData[metric]).forEach(timeRange => {
+                const data = metricsData[metric][timeRange];
+                const lastValue = data[data.length - 1];
+                const newValue = Math.max(0, Math.min(100, lastValue + (Math.random() - 0.5) * 10));
+                data.push(Math.round(newValue));
+
+                // Keep only last 20 data points
+                if (data.length > 20) {
+                    data.shift();
+                }
+            });
+        });
+
+        updateLiveMetricsChart();
+
+        // Update metric cards
+        const cpuCard = document.querySelector('.metric-card .metric-value[data-target="68"]');
+        const memoryCard = document.querySelector('.metric-card .metric-value[data-target="74"]');
+
+        if (cpuCard) {
+            const newCpuValue = metricsData.cpu[currentTimeRange].slice(-1)[0];
+            cpuCard.textContent = newCpuValue;
+            cpuCard.setAttribute('data-target', newCpuValue);
+        }
+
+        if (memoryCard) {
+            const newMemoryValue = metricsData.memory[currentTimeRange].slice(-1)[0];
+            memoryCard.textContent = newMemoryValue;
+            memoryCard.setAttribute('data-target', newMemoryValue);
+        }
+    }
+
+    // Initialize Charts
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize counters
+        initializeCounters();
+
+        // Start progress animation
+        setInterval(animateProgress, 3000);
+
+        // Start console updates
+        setInterval(addConsoleMessage, 8000);
+
+        // Start live metrics updates
+        setInterval(updateLiveMetrics, 5000);
+            // Get color based on theme
+    function getGridLineColor() {
+        const isDark = document.body.classList.contains("dark")
+                    || document.body.dataset.theme === "dark";
+
+        return isDark
+            ? 'rgba(255, 255, 255, 0.20)'   // subtle white lines for dark
+            : 'rgba(0, 0, 0, 0.20)';        // subtle black lines for light
+    }
+        // Build Trend Chart with Grid
+        const buildTrendCtx = document.getElementById('buildTrendChart').getContext('2d');
+        window.buildTrendChart = new Chart(buildTrendCtx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Successful Builds',
+                    data: [12, 19, 15, 25, 22, 18, 24],
+                    borderColor: getCSSVar('--success-primary') || '#10b981',
+                    backgroundColor: (getCSSVar('--success-primary') || '#10b981') + '20',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 3,
+                    pointBackgroundColor: getCSSVar('--success-primary') || '#10b981',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 8,
+                    pointHoverRadius: 10
+                }, {
+                    label: 'Failed Builds',
+                    data: [3, 2, 4, 1, 3, 2, 1],
+                    borderColor: getCSSVar('--danger-primary') || '#ef4444',
+                    backgroundColor: (getCSSVar('--danger-primary') || '#ef4444') + '20',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 3,
+                    pointBackgroundColor: getCSSVar('--danger-primary') || '#ef4444',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 8,
+                    pointHoverRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: getCSSVar('--text-emphasis') || '#1e293b',
+                            usePointStyle: true,
+                            padding: 20,
+                            font: {
+                                weight: '600'
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: getCSSVar('--text-primary') || '#64748b',
+                            font: {
+                                weight: '500'
+                            }
+                        },
+                        grid: {
+                            color: getCSSVar('--chart-border') || '#e2e8f0',
+                            lineWidth: 1
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: getCSSVar('--text-primary') || '#64748b',
+                            font: {
+                                weight: '500'
+                            }
+                        },
+                        grid: {
+                            color: getCSSVar('--chart-border') || '#e2e8f0',
+                            lineWidth: 1
+                        }
+                    }
+                }
+            }
+        });
+
+        // Success Rate Pie Chart
+        const successRateCtx = document.getElementById('successRateChart').getContext('2d');
+        window.successRateChart = new Chart(successRateCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Success', 'Failed', 'Cancelled'],
+                datasets: [{
+                    data: [156, 12, 5],
+                    backgroundColor: [
+                        getCSSVar('--success-primary') || '#10b981',
+                        getCSSVar('--danger-primary') || '#ef4444',
+                        getCSSVar('--warning-primary') || '#f59e0b'
+                    ],
+                    borderWidth: 0,
+                    cutout: '60%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: getCSSVar('--text-emphasis') || '#1e293b',
+                            padding: 15,
+                            usePointStyle: true,
+                            font: {
+                                weight: '600'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Pipeline Performance Bar Chart with Better Spacing
+        const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+        window.performanceChart = new Chart(performanceCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Frontend', 'Backend', 'Mobile', 'API'],
+                datasets: [{
+                    label: 'Avg Duration (min)',
+                    data: [4.2, 6.8, 8.1, 3.5],
+                    backgroundColor: [
+                        getCSSVar('--info-primary') || '#3b82f6',
+                        getCSSVar('--success-primary') || '#10b981',
+                        getCSSVar('--warning-primary') || '#f59e0b',
+                        getCSSVar('--purple-primary') || '#8b5cf6'
+                    ],
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    barThickness: 40,
+                    maxBarThickness: 50
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: getCSSVar('--text-primary') || '#64748b',
+                            font: {
+                                weight: '500'
+                            }
+                        },
+                        grid: {
+                            color: getCSSVar('--chart-border') || '#e2e8f0'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: getCSSVar('--text-primary') || '#64748b',
+                            font: {
+                                weight: '500'
+                            }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                layout: {
+                    padding: {
+                        left: 10,
+                        right: 10,
+                        top: 10,
+                        bottom: 10
+                    }
+                }
+            }
+        });
+
+        // Deployment Timeline Chart
+        const deploymentCtx = document.getElementById('deploymentChart').getContext('2d');
+        window.deploymentChart = new Chart(deploymentCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Production',
+                    data: [8, 12, 6, 14],
+                    borderColor: getCSSVar('--success-primary') || '#10b981',
+                    backgroundColor: (getCSSVar('--success-primary') || '#10b981') + '30',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 3,
+                    pointRadius: 8,
+                    pointHoverRadius: 10
+                }, {
+                    label: 'Staging',
+                    data: [15, 18, 12, 22],
+                    borderColor: getCSSVar('--info-primary') || '#3b82f6',
+                    backgroundColor: (getCSSVar('--info-primary') || '#3b82f6') + '30',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 3,
+                    pointRadius: 8,
+                    pointHoverRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: getCSSVar('--text-emphasis') || '#1e293b',
+                            usePointStyle: true,
+                            padding: 20,
+                            font: {
+                                weight: '600'
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: getCSSVar('--text-primary') || '#64748b'
+                        },
+                        grid: {
+                            color: getCSSVar('--chart-border') || '#e2e8f0'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: getCSSVar('--text-primary') || '#64748b'
+                        },
+                        grid: {
+                            color: getCSSVar('--chart-border') || '#e2e8f0'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Test Results Donut Chart
+        const testCtx = document.getElementById('testChart').getContext('2d');
+        window.testChart = new Chart(testCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Passed', 'Failed', 'Skipped'],
+                datasets: [{
+                    data: [1247, 12, 8],
+                    backgroundColor: [
+                        getCSSVar('--success-primary') || '#10b981',
+                        getCSSVar('--danger-primary') || '#ef4444',
+                        getCSSVar('--warning-primary') || '#f59e0b'
+                    ],
+                    borderWidth: 0,
+                    cutout: '70%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: getCSSVar('--text-emphasis') || '#1e293b',
+                            padding: 15,
+                            usePointStyle: true,
+                            font: {
+                                weight: '600'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Live Metrics Chart
+        const liveMetricsCtx = document.getElementById('liveMetricsChart').getContext('2d');
+        liveMetricsChart = new Chart(liveMetricsCtx, {
+            type: 'line',
+            data: {
+                labels: ['50s', '40s', '30s', '20s', '10s', 'Now'],
+                datasets: [{
+                    label: 'CPU Usage %',
+                    data: metricsData.cpu.minute.slice(-6),
+                    borderColor: getCSSVar('--info-primary') || '#3b82f6',
+                    backgroundColor: (getCSSVar('--info-primary') || '#3b82f6') + '20',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 2,
+                    pointBackgroundColor: getCSSVar('--info-primary') || '#3b82f6',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            color: getCSSVar('--text-primary') || '#64748b',
+                            font: {
+                                size: 10
+                            }
+                        },
+                        grid: {
+                            color: getCSSVar('--chart-border') || '#e2e8f0'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: getCSSVar('--text-primary') || '#64748b',
+                            font: {
+                                size: 10
+                            }
+                        },
+                        grid: {
+                            color: getCSSVar('--chart-border') || '#e2e8f0'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 750,
+                    easing: 'easeInOutQuart'
+                }
+            }
+        });
+
+        // Animate console lines on load
+        const consoleLines = document.querySelectorAll('.console-line');
+        consoleLines.forEach((line, index) => {
+            line.style.animationDelay = `${index * 0.1}s`;
+        });
+    });
+        
+</script>
+

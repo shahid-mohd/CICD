@@ -1,0 +1,1499 @@
+﻿@{
+    ViewData["Title"] = "Builds";
+}
+
+<style>
+    /* Build-specific styles extending the existing design system */
+    .build-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .build-title {
+        font-family: var(--font-primary, 'Inter', sans-serif);
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: -0.02em;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .build-stats {
+        display: flex;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 1.25rem;
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        min-width: 120px;
+    }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-emphasis);
+        margin-bottom: 0.25rem;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover .stat-value {
+        color: var(--accent-primary);
+        animation: countUp 0.6s ease-out;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .build-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .view-toggle {
+        display: flex;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        padding: 0.25rem;
+        gap: 0.25rem;
+    }
+
+    .view-btn {
+        padding: 0.5rem 1rem;
+        background: transparent;
+        border: none;
+        border-radius: 8px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .view-btn.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .view-btn:hover:not(.active) {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+    .build-filters {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .filter-select {
+        padding: 0.5rem 1rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 120px;
+    }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.1);
+        }
+
+    .search-box {
+        position: relative;
+        min-width: 250px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.5rem 0.75rem 0.5rem 2.5rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 25px;
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.1);
+        }
+
+    .search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    /* Timeline View Styles */
+    .timeline-view {
+        position: relative;
+        padding-left: 2rem;
+    }
+
+        .timeline-view::before {
+            content: '';
+            position: absolute;
+            left: 18px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--accent-primary), transparent);
+        }
+
+    .build-timeline-item {
+        position: relative;
+        margin-bottom: 2rem;
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-left: 2rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .build-timeline-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .build-timeline-item:hover::before {
+            left: 100%;
+        }
+
+        .build-timeline-item:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+    .timeline-icon {
+        position: absolute;
+        left: -3rem;
+        top: 1.5rem;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+        z-index: 1;
+    }
+
+        .timeline-icon:hover {
+            transform: scale(1.2);
+            animation: pulseGlow 1.5s ease-in-out infinite;
+        }
+
+        .timeline-icon.success {
+            background: linear-gradient(135deg, var(--success-primary), var(--success-secondary));
+        }
+
+        .timeline-icon.failed {
+            background: linear-gradient(135deg, var(--danger-primary), var(--danger-secondary));
+        }
+
+        .timeline-icon.running {
+            background: linear-gradient(135deg, var(--info-primary), var(--info-secondary));
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+
+        .timeline-icon.queued {
+            background: linear-gradient(135deg, var(--warning-primary), var(--warning-secondary));
+        }
+
+    /* Card View Styles */
+    .card-view {
+        display: grid;
+        gap: 1.5rem;
+        grid-template-columns: 1fr;
+    }
+
+    .build-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .build-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .build-card:hover::before {
+            left: 100%;
+        }
+
+        .build-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+    /* Common Build Item Styles */
+    .build-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+        gap: 1rem;
+    }
+
+    .build-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .build-id {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-emphasis);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s ease;
+    }
+
+    .build-card:hover .build-id,
+    .build-timeline-item:hover .build-id {
+        color: var(--accent-primary);
+    }
+
+    .build-commit {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+        font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    }
+
+    .build-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.85rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        transition: all 0.3s ease;
+    }
+
+        .meta-item:hover {
+            color: var(--text-primary);
+            transform: translateX(2px);
+        }
+
+        .meta-item i {
+            color: var(--accent-primary);
+            width: 16px;
+            text-align: center;
+        }
+
+    .build-status-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .build-status {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+        .status-indicator::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            opacity: 0.3;
+            animation: pulse 2s infinite;
+        }
+
+    .status-success {
+        background: var(--success-primary);
+        color: var(--success-primary);
+        box-shadow: 0 0 10px var(--success-primary);
+    }
+
+    .status-running {
+        background: var(--info-primary);
+        color: var(--info-primary);
+        box-shadow: 0 0 10px var(--info-primary);
+        animation: pulseGlow 2s ease-in-out infinite;
+    }
+
+    .status-failed {
+        background: var(--danger-primary);
+        color: var(--danger-primary);
+        box-shadow: 0 0 10px var(--danger-primary);
+    }
+
+    .status-queued {
+        background: var(--warning-primary);
+        color: var(--warning-primary);
+        box-shadow: 0 0 10px var(--warning-primary);
+    }
+
+    .status-text {
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .build-duration {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        text-align: right;
+    }
+
+    .duration-time {
+        font-weight: 600;
+        font-family: var(--font-mono, 'JetBrains Mono', monospace);
+        color: var(--text-primary);
+    }
+
+    .build-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-action::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-action:hover::before {
+            left: 100%;
+        }
+
+    .btn-retry {
+        background: linear-gradient(135deg, var(--warning-primary), var(--warning-secondary));
+        color: white;
+    }
+
+        .btn-retry:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+        }
+
+    .btn-logs {
+        background: var(--glass-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--glass-border);
+    }
+
+        .btn-logs:hover {
+            background: var(--hover-bg);
+            transform: translateY(-2px);
+        }
+
+    .btn-cancel {
+        background: linear-gradient(135deg, var(--danger-primary), var(--danger-secondary));
+        color: white;
+    }
+
+        .btn-cancel:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+
+    .build-progress {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--glass-border);
+    }
+
+    .progress-bar-container {
+        background: var(--chart-border);
+        border-radius: 8px;
+        height: 6px;
+        overflow: hidden;
+        margin-bottom: 0.5rem;
+        position: relative;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--info-primary), var(--info-secondary));
+        border-radius: 8px;
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .progress-bar.running::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: progressShimmer 2s infinite;
+        }
+
+    .progress-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    .commit-hash {
+        font-family: var(--font-mono, 'JetBrains Mono', monospace);
+        background: var(--glass-bg);
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        color: var(--accent-primary);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 1px solid var(--glass-border);
+    }
+
+        .commit-hash:hover {
+            background: var(--hover-bg);
+            transform: scale(1.05);
+        }
+
+    .branch-tag {
+        background: linear-gradient(135deg, var(--info-primary), var(--info-secondary));
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+        .branch-tag:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-secondary);
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .build-header
+
+    {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .build-stats {
+        justify-content: center;
+    }
+
+    .build-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .build-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-group {
+        justify-content: space-between;
+    }
+
+    .build-header-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .build-status-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .build-actions {
+        justify-content: stretch;
+    }
+
+        .build-actions > * {
+            flex: 1;
+            justify-content: center;
+        }
+
+    .timeline-view {
+        padding-left: 1rem;
+    }
+
+    .build-timeline-item {
+        margin-left: 1rem;
+    }
+
+    .timeline-icon {
+        left: -2rem;
+    }
+
+    }
+
+    /* Animation keyframes */
+    @@keyframes progressShimmer {
+        0%
+
+    {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+
+    }
+
+    @@keyframes pulseGlow {
+        0%, 100%
+
+    {
+        box-shadow: 0 0 5px currentColor;
+    }
+
+    50% {
+        box-shadow: 0 0 20px currentColor, 0 0 30px currentColor;
+    }
+
+    }
+
+    @@keyframes pulse {
+        0%, 100%
+
+    {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.7;
+        transform: scale(1.05);
+    }
+
+    }
+
+    @@keyframes countUp {
+        from
+
+    {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    }
+
+    /* Loading skeleton */
+    .skeleton {
+        background: linear-gradient(90deg, var(--glass-bg) 25%, var(--hover-bg) 50%, var(--glass-bg) 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+    }
+
+    @@keyframes loading {
+        0%
+
+    {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+
+    }
+</style>
+
+<!-- Build Header -->
+<div class="build-header">
+    <h1 class="build-title">
+        <i class="fas fa-hammer"></i>
+        Builds
+    </h1>
+</div>
+
+<!-- Build Statistics -->
+<div class="build-stats">
+    <div class="stat-card" onclick="filterByStatus('all')">
+        <div class="stat-value counter" data-target="247">0</div>
+        <div class="stat-label">Total Builds</div>
+    </div>
+    <div class="stat-card" onclick="filterByStatus('success')">
+        <div class="stat-value counter" data-target="198" style="color: var(--success-primary);">0</div>
+        <div class="stat-label">Successful</div>
+    </div>
+    <div class="stat-card" onclick="filterByStatus('failed')">
+        <div class="stat-value counter" data-target="23" style="color: var(--danger-primary);">0</div>
+        <div class="stat-label">Failed</div>
+    </div>
+    <div class="stat-card" onclick="filterByStatus('running')">
+        <div class="stat-value counter" data-target="3" style="color: var(--info-primary);">0</div>
+        <div class="stat-label">Running</div>
+    </div>
+    <div class="stat-card" onclick="filterByStatus('queued')">
+        <div class="stat-value counter" data-target="8" style="color: var(--warning-primary);">0</div>
+        <div class="stat-label">Queued</div>
+    </div>
+</div>
+
+<!-- Build Controls -->
+<div class="build-controls">
+    <div class="view-toggle">
+        <button class="view-btn active" onclick="switchView('timeline')" data-view="timeline">
+            <i class="fas fa-stream"></i>
+            Timeline
+        </button>
+        <button class="view-btn" onclick="switchView('cards')" data-view="cards">
+            <i class="fas fa-th-large"></i>
+            Cards
+        </button>
+    </div>
+
+    <div class="build-filters">
+        <div class="filter-group">
+            <select id="statusFilter" class="filter-select" onchange="filterBuilds()">
+                <option value="all">All Status</option>
+                <option value="success">Success</option>
+                <option value="failed">Failed</option>
+                <option value="running">Running</option>
+                <option value="queued">Queued</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <select id="branchFilter" class="filter-select" onchange="filterBuilds()">
+                <option value="all">All Branches</option>
+                <option value="main">main</option>
+                <option value="develop">develop</option>
+                <option value="staging">staging</option>
+                <option value="feature">feature/*</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <select id="userFilter" class="filter-select" onchange="filterBuilds()">
+                <option value="all">All Users</option>
+                <option value="john.doe">john.doe</option>
+                <option value="jane.smith">jane.smith</option>
+                <option value="mike.wilson">mike.wilson</option>
+                <option value="system">System</option>
+            </select>
+        </div>
+        <div class="search-box">
+            <i class="search-icon fas fa-search"></i>
+            <input type="text" class="search-input" placeholder="Search builds..." id="searchInput" oninput="filterBuilds()">
+        </div>
+    </div>
+</div>
+
+<!-- Timeline View -->
+<div class="timeline-view" id="timelineView">
+    <!-- Running Build -->
+    <div class="build-timeline-item" data-status="running" data-branch="main" data-user="john.doe">
+        <div class="timeline-icon running">
+            <i class="fas fa-spinner fa-spin"></i>
+        </div>
+
+        <div class="build-header-row">
+            <div class="build-info">
+                <div class="build-id">
+                    <i class="fas fa-hashtag"></i>
+                    Build #2847
+                </div>
+                <div class="build-commit">
+                    feat: implement user authentication with JWT tokens and refresh mechanism
+                </div>
+            </div>
+        </div>
+
+        <div class="build-meta">
+            <div class="meta-item">
+                <i class="fab fa-git-alt"></i>
+                <span class="branch-tag">main</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-code"></i>
+                <span class="commit-hash" onclick="copyToClipboard('a7b3c9d2')">a7b3c9d2</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-user"></i>
+                <span>john.doe</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-clock"></i>
+                <span>Started 5m ago</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-play"></i>
+                <span>Triggered by: Git Push</span>
+            </div>
+        </div>
+
+        <div class="build-status-row">
+            <div class="build-status">
+                <div class="status-indicator status-running"></div>
+                <span class="status-text" style="color: var(--info-primary);">Running</span>
+            </div>
+            <div class="build-duration">
+                <div class="duration-time">5m 23s</div>
+                <div>ETA: 2m 15s</div>
+            </div>
+        </div>
+
+        <div class="build-progress">
+            <div class="progress-bar-container">
+                <div class="progress-bar running" style="width: 65%;" data-progress="65"></div>
+            </div>
+            <div class="progress-info">
+                <span>Step 3 of 5: Running Integration Tests</span>
+                <span>65% Complete</span>
+            </div>
+        </div>
+
+        <div class="build-actions">
+            <button class="btn-action btn-cancel" onclick="cancelBuild('2847')">
+                <i class="fas fa-stop"></i>
+                Cancel
+            </button>
+            <button class="btn-action btn-logs" onclick="viewLogs('2847')">
+                <i class="fas fa-file-alt"></i>
+                Live Logs
+            </button>
+        </div>
+    </div>
+
+    <!-- Successful Build -->
+    <div class="build-timeline-item" data-status="success" data-branch="develop" data-user="jane.smith">
+        <div class="timeline-icon success">
+            <i class="fas fa-check"></i>
+        </div>
+
+        <div class="build-header-row">
+            <div class="build-info">
+                <div class="build-id">
+                    <i class="fas fa-hashtag"></i>
+                    Build #2846
+                </div>
+                <div class="build-commit">
+                    fix: resolve database connection timeout issues in production environment
+                </div>
+            </div>
+        </div>
+
+        <div class="build-meta">
+            <div class="meta-item">
+                <i class="fab fa-git-alt"></i>
+                <span class="branch-tag" style="background: linear-gradient(135deg, var(--success-primary), var(--success-secondary));">develop</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-code"></i>
+                <span class="commit-hash" onclick="copyToClipboard('e4f5g6h7')">e4f5g6h7</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-user"></i>
+                <span>jane.smith</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-clock"></i>
+                <span>Completed 15m ago</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-play"></i>
+                <span>Triggered by: Pull Request</span>
+            </div>
+        </div>
+
+        <div class="build-status-row">
+            <div class="build-status">
+                <div class="status-indicator status-success"></div>
+                <span class="status-text" style="color: var(--success-primary);">Success</span>
+            </div>
+            <div class="build-duration">
+                <div class="duration-time">4m 23s</div>
+                <div>Completed 15m ago</div>
+            </div>
+        </div>
+
+        <div class="build-actions">
+            <button class="btn-action btn-retry" onclick="retryBuild('2846')">
+                <i class="fas fa-redo"></i>
+                Rebuild
+            </button>
+            <button class="btn-action btn-logs" onclick="viewLogs('2846')">
+                <i class="fas fa-file-alt"></i>
+                View Logs
+            </button>
+        </div>
+    </div>
+
+    <!-- Failed Build -->
+    <div class="build-timeline-item" data-status="failed" data-branch="feature" data-user="mike.wilson">
+        <div class="timeline-icon failed">
+            <i class="fas fa-times"></i>
+        </div>
+
+        <div class="build-header-row">
+            <div class="build-info">
+                <div class="build-id">
+                    <i class="fas fa-hashtag"></i>
+                    Build #2845
+                </div>
+                <div class="build-commit">
+                    test: add comprehensive unit tests for payment gateway integration
+                </div>
+            </div>
+        </div>
+
+        <div class="build-meta">
+            <div class="meta-item">
+                <i class="fab fa-git-alt"></i>
+                <span class="branch-tag" style="background: linear-gradient(135deg, var(--purple-primary), var(--purple-secondary));">feature/payment-tests</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-code"></i>
+                <span class="commit-hash" onclick="copyToClipboard('i8j9k0l1')">i8j9k0l1</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-user"></i>
+                <span>mike.wilson</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-clock"></i>
+                <span>Failed 32m ago</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-play"></i>
+                <span>Triggered by: Manual</span>
+            </div>
+        </div>
+
+        <div class="build-status-row">
+            <div class="build-status">
+                <div class="status-indicator status-failed"></div>
+                <span class="status-text" style="color: var(--danger-primary);">Failed</span>
+            </div>
+            <div class="build-duration">
+                <div class="duration-time">2m 15s</div>
+                <div>Failed at step 2/5</div>
+            </div>
+        </div>
+
+        <div class="build-actions">
+            <button class="btn-action btn-retry" onclick="retryBuild('2845')">
+                <i class="fas fa-redo"></i>
+                Retry
+            </button>
+            <button class="btn-action btn-logs" onclick="viewLogs('2845')">
+                <i class="fas fa-file-alt"></i>
+                Error Logs
+            </button>
+        </div>
+    </div>
+
+    <!-- Queued Build -->
+    <div class="build-timeline-item" data-status="queued" data-branch="staging" data-user="system">
+        <div class="timeline-icon queued">
+            <i class="fas fa-clock"></i>
+        </div>
+
+        <div class="build-header-row">
+            <div class="build-info">
+                <div class="build-id">
+                    <i class="fas fa-hashtag"></i>
+                    Build #2848
+                </div>
+                <div class="build-commit">
+                    chore: update dependencies and security patches for staging deployment
+                </div>
+            </div>
+        </div>
+
+        <div class="build-meta">
+            <div class="meta-item">
+                <i class="fab fa-git-alt"></i>
+                <span class="branch-tag" style="background: linear-gradient(135deg, var(--warning-primary), var(--warning-secondary));">staging</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-code"></i>
+                <span class="commit-hash" onclick="copyToClipboard('m2n3o4p5')">m2n3o4p5</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-robot"></i>
+                <span>system</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-clock"></i>
+                <span>Queued 8m ago</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-play"></i>
+                <span>Triggered by: Scheduler</span>
+            </div>
+        </div>
+
+        <div class="build-status-row">
+            <div class="build-status">
+                <div class="status-indicator status-queued"></div>
+                <span class="status-text" style="color: var(--warning-primary);">Queued</span>
+            </div>
+            <div class="build-duration">
+                <div class="duration-time">Position #2</div>
+                <div>Est. start: 3m</div>
+            </div>
+        </div>
+
+        <div class="build-actions">
+            <button class="btn-action btn-cancel" onclick="cancelBuild('2848')">
+                <i class="fas fa-times"></i>
+                Cancel
+            </button>
+            <button class="btn-action btn-logs" onclick="viewLogs('2848')">
+                <i class="fas fa-file-alt"></i>
+                Queue Info
+            </button>
+        </div>
+    </div>
+
+    <!-- More builds... -->
+    <div class="build-timeline-item" data-status="success" data-branch="main" data-user="john.doe">
+        <div class="timeline-icon success">
+            <i class="fas fa-check"></i>
+        </div>
+
+        <div class="build-header-row">
+            <div class="build-info">
+                <div class="build-id">
+                    <i class="fas fa-hashtag"></i>
+                    Build #2844
+                </div>
+                <div class="build-commit">
+                    docs: update API documentation and add OpenAPI specifications
+                </div>
+            </div>
+        </div>
+
+        <div class="build-meta">
+            <div class="meta-item">
+                <i class="fab fa-git-alt"></i>
+                <span class="branch-tag">main</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-code"></i>
+                <span class="commit-hash" onclick="copyToClipboard('q6r7s8t9')">q6r7s8t9</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-user"></i>
+                <span>john.doe</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-clock"></i>
+                <span>Completed 1h ago</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-play"></i>
+                <span>Triggered by: Git Push</span>
+            </div>
+        </div>
+
+        <div class="build-status-row">
+            <div class="build-status">
+                <div class="status-indicator status-success"></div>
+                <span class="status-text" style="color: var(--success-primary);">Success</span>
+            </div>
+            <div class="build-duration">
+                <div class="duration-time">3m 45s</div>
+                <div>Completed 1h ago</div>
+            </div>
+        </div>
+
+        <div class="build-actions">
+            <button class="btn-action btn-retry" onclick="retryBuild('2844')">
+                <i class="fas fa-redo"></i>
+                Rebuild
+            </button>
+            <button class="btn-action btn-logs" onclick="viewLogs('2844')">
+                <i class="fas fa-file-alt"></i>
+                View Logs
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Card View (Hidden by default) -->
+<div class="card-view" id="cardView" style="display: none;">
+    <!-- Cards will be populated by JavaScript -->
+</div>
+
+<!-- Empty State -->
+<div class="empty-state" id="emptyState" style="display: none;">
+    <i class="fas fa-hammer"></i>
+    <h3>No Builds Found</h3>
+    <p>No builds match your current filter criteria. Try adjusting your filters or trigger a new build.</p>
+</div>
+
+<script>
+    let currentView = 'timeline';
+    let allBuilds = [];
+
+    // Initialize counters with intersection observer
+    function initializeCounters() {
+        const counters = document.querySelectorAll('.counter');
+        const observerOptions = {
+            threshold: 0.5,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounter(entry.target);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        counters.forEach(counter => observer.observe(counter));
+    }
+
+    function animateCounter(element) {
+        const target = parseInt(element.getAttribute('data-target'));
+        const duration = 2000;
+        const step = target / (duration / 16);
+        let current = 0;
+
+        const timer = setInterval(() => {
+            current += step;
+            if (current >= target) {
+                element.textContent = target.toLocaleString();
+                clearInterval(timer);
+            } else {
+                element.textContent = Math.floor(current).toLocaleString();
+            }
+        }, 16);
+    }
+
+    function switchView(view) {
+        currentView = view;
+
+        // Update active button
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-view="${view}"]`).classList.add('active');
+
+        // Show/hide views
+        const timelineView = document.getElementById('timelineView');
+        const cardView = document.getElementById('cardView');
+
+        if (view === 'timeline') {
+            timelineView.style.display = 'block';
+            cardView.style.display = 'none';
+        } else {
+            timelineView.style.display = 'none';
+            cardView.style.display = 'grid';
+            populateCardView();
+        }
+
+        showNotification(`Switched to ${view} view`, 'info');
+    }
+
+    function populateCardView() {
+        const cardView = document.getElementById('cardView');
+        const timelineItems = document.querySelectorAll('.build-timeline-item');
+
+        cardView.innerHTML = '';
+
+        timelineItems.forEach(item => {
+            if (item.style.display !== 'none') {
+                const card = document.createElement('div');
+                card.className = 'build-card';
+                card.setAttribute('data-status', item.getAttribute('data-status'));
+                card.setAttribute('data-branch', item.getAttribute('data-branch'));
+                card.setAttribute('data-user', item.getAttribute('data-user'));
+                card.innerHTML = item.innerHTML.replace('build-timeline-item', 'build-card');
+                cardView.appendChild(card);
+            }
+        });
+    }
+
+    function filterBuilds() {
+        const statusFilter = document.getElementById('statusFilter').value;
+        const branchFilter = document.getElementById('branchFilter').value;
+        const userFilter = document.getElementById('userFilter').value;
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+        const items = document.querySelectorAll('.build-timeline-item');
+        let visibleCount = 0;
+
+        items.forEach(item => {
+            const itemStatus = item.getAttribute('data-status');
+            const itemBranch = item.getAttribute('data-branch');
+            const itemUser = item.getAttribute('data-user');
+            const itemText = item.textContent.toLowerCase();
+
+            const statusMatch = statusFilter === 'all' || itemStatus === statusFilter;
+            const branchMatch = branchFilter === 'all' ||
+                               itemBranch === branchFilter ||
+                               (branchFilter === 'feature' && itemBranch.includes('feature'));
+            const userMatch = userFilter === 'all' || itemUser === userFilter;
+            const searchMatch = searchTerm === '' || itemText.includes(searchTerm);
+
+            if (statusMatch && branchMatch && userMatch && searchMatch) {
+                item.style.display = 'block';
+                visibleCount++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        // Update card view if active
+        if (currentView === 'cards') {
+            populateCardView();
+        }
+
+        // Show/hide empty state
+        const emptyState = document.getElementById('emptyState');
+        const timelineView = document.getElementById('timelineView');
+        const cardView = document.getElementById('cardView');
+
+        if (visibleCount === 0) {
+            emptyState.style.display = 'block';
+            timelineView.style.display = 'none';
+            cardView.style.display = 'none';
+        } else {
+            emptyState.style.display = 'none';
+            if (currentView === 'timeline') {
+                timelineView.style.display = 'block';
+                cardView.style.display = 'none';
+            } else {
+                timelineView.style.display = 'none';
+                cardView.style.display = 'grid';
+            }
+        }
+    }
+
+    function filterByStatus(status) {
+        document.getElementById('statusFilter').value = status;
+        filterBuilds();
+    }
+
+    function retryBuild(buildId) {
+        const btn = event.target;
+        const originalContent = btn.innerHTML;
+
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Retrying...';
+        btn.disabled = true;
+
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-check"></i> Queued!';
+            btn.style.background = 'linear-gradient(135deg, var(--success-primary), var(--success-secondary))';
+
+            showNotification(`Build #${buildId} has been queued for retry!`, 'success');
+
+            setTimeout(() => {
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+                btn.style.background = '';
+            }, 2000);
+        }, 1500);
+    }
+
+    function cancelBuild(buildId) {
+        const btn = event.target;
+        const originalContent = btn.innerHTML;
+
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cancelling...';
+        btn.disabled = true;
+
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-check"></i> Cancelled!';
+
+            showNotification(`Build #${buildId} has been cancelled!`, 'warning');
+
+            setTimeout(() => {
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            }, 2000);
+        }, 1000);
+    }
+
+    function viewLogs(buildId) {
+        showNotification(`Opening logs for Build #${buildId}...`, 'info');
+        // Navigate to logs page
+        setTimeout(() => {
+            window.open(`/Build/Logs/${buildId}`, '_blank');
+        }, 500);
+    }
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            showNotification(`Copied ${text} to clipboard!`, 'success');
+        });
+    }
+
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        const colors = {
+            success: 'var(--success-primary)',
+            error: 'var(--danger-primary)',
+            warning: 'var(--warning-primary)',
+            info: 'var(--info-primary)'
+        };
+
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, ${colors[type]}, ${colors[type]}dd);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            z-index: 1000;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            max-width: 400px;
+        `;
+
+        notification.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            </div>
+        `;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => notification.style.transform = 'translateX(0)', 10);
+
+        setTimeout(() => {
+            notification.style.transform = 'translateX(100%)';
+            setTimeout(() => notification.remove(), 300);
+        }, 4000);
+    }
+
+    // Simulate live progress updates
+    function updateProgress() {
+        const progressBars = document.querySelectorAll('.progress-bar[data-progress]');
+
+        progressBars.forEach(bar => {
+            const currentProgress = parseInt(bar.getAttribute('data-progress'));
+            if (currentProgress < 100) {
+                const newProgress = Math.min(currentProgress + Math.random() * 3, 100);
+                bar.style.width = newProgress + '%';
+                bar.setAttribute('data-progress', Math.floor(newProgress));
+
+                // Update progress info
+                const progressInfo = bar.closest('.build-progress').querySelector('.progress-info span:last-child');
+                if (progressInfo) {
+                    progressInfo.textContent = `${Math.floor(newProgress)}% Complete`;
+                }
+
+                // Update step info
+                const stepInfo = bar.closest('.build-progress').querySelector('.progress-info span:first-child');
+                if (stepInfo && newProgress < 100) {
+                    const steps = [
+                        'Step 1 of 5: Initializing',
+                        'Step 2 of 5: Building',
+                        'Step 3 of 5: Running Tests',
+                        'Step 4 of 5: Security Scan',
+                        'Step 5 of 5: Deploying'
+                    ];
+                    const currentStep = Math.floor((newProgress / 100) * steps.length);
+                    stepInfo.textContent = steps[Math.min(currentStep, steps.length - 1)];
+                }
+            }
+        });
+    }
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set active navigation
+        const buildNavLink = document.querySelector('a[href*="Build"]');
+        if (buildNavLink) {
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            buildNavLink.classList.add('active');
+        }
+
+        // Initialize counters
+        initializeCounters();
+
+        // Start progress updates
+        setInterval(updateProgress, 2000);
+
+        // Initialize search functionality
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                filterBuilds();
+            }
+        });
+    });
+</script>

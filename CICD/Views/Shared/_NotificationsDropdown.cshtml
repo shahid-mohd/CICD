@@ -1,0 +1,775 @@
+﻿<style>
+    /* Notifications Dropdown - Integrated with existing design system */
+    .notifications-dropdown {
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        width: 380px;
+        max-height: 500px;
+        background: var(--dropdown-bg);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--border-radius);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-15px) scale(0.95);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 1001;
+        overflow: hidden;
+    }
+
+        .notifications-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            right: 20px;
+            width: 12px;
+            height: 12px;
+            background: var(--dropdown-bg);
+            border: 1px solid var(--glass-border);
+            border-bottom: none;
+            border-right: none;
+            transform: rotate(45deg);
+            z-index: -1;
+        }
+
+        .notifications-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+    .notifications-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--glass-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .notifications-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .notifications-count {
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+        padding: 0.2rem 0.5rem;
+        border-radius: 10px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        min-width: 20px;
+        text-align: center;
+    }
+
+    .notifications-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .notification-action-btn {
+        width: 28px;
+        height: 28px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all var(--transition-speed);
+        font-size: 0.8rem;
+    }
+
+        .notification-action-btn:hover {
+            color: var(--text-primary);
+            background: var(--hover-bg);
+            transform: translateY(-1px);
+        }
+
+    .notifications-filter {
+        padding: 0.75rem 1.25rem;
+        border-bottom: 1px solid var(--glass-border);
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 0.4rem 0.8rem;
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        background: var(--glass-bg);
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all var(--transition-speed);
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+        .filter-btn:hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        .filter-btn.success.active {
+            background: linear-gradient(135deg, #10b981, #047857);
+            border-color: #10b981;
+        }
+
+        .filter-btn.error.active {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border-color: #ef4444;
+        }
+
+        .filter-btn.warning.active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-color: #f59e0b;
+        }
+
+    .notifications-list {
+        max-height: 320px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--glass-border) transparent;
+    }
+
+        .notifications-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .notifications-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .notifications-list::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 2px;
+        }
+
+            .notifications-list::-webkit-scrollbar-thumb:hover {
+                background: var(--text-secondary);
+            }
+
+    .notification-item {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        cursor: pointer;
+        transition: all var(--transition-speed);
+        position: relative;
+        display: flex;
+        gap: 0.75rem;
+        align-items: flex-start;
+    }
+
+        .notification-item:hover {
+            background: var(--hover-bg);
+            transform: translateX(4px);
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item.unread {
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.05), transparent);
+            border-left: 3px solid var(--accent-primary);
+        }
+
+            .notification-item.unread::before {
+                content: '';
+                position: absolute;
+                left: 1rem;
+                top: 1.2rem;
+                width: 6px;
+                height: 6px;
+                background: var(--accent-primary);
+                border-radius: 50%;
+                box-shadow: 0 0 8px rgba(0, 212, 255, 0.6);
+            }
+
+    .notification-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+        .notification-icon.success {
+            background: linear-gradient(135deg, #10b981, #047857);
+        }
+
+        .notification-icon.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .notification-icon.warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .notification-icon.info {
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+        }
+
+    .notification-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notification-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+        font-size: 0.85rem;
+        line-height: 1.3;
+    }
+
+    .notification-message {
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        line-height: 1.4;
+        margin-bottom: 0.5rem;
+    }
+
+    .notification-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+    }
+
+    .notification-time {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .notification-item-actions {
+        display: flex;
+        gap: 0.25rem;
+        opacity: 0;
+        transition: all var(--transition-speed);
+    }
+
+    .notification-item:hover .notification-item-actions {
+        opacity: 1;
+    }
+
+    .notification-item-action {
+        width: 20px;
+        height: 20px;
+        border: none;
+        border-radius: 4px;
+        background: var(--glass-bg);
+        color: var(--text-secondary);
+        font-size: 0.6rem;
+        cursor: pointer;
+        transition: all var(--transition-speed);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .notification-item-action:hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+    .notifications-footer {
+        padding: 1rem 1.25rem;
+        border-top: 1px solid var(--glass-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .btn-notification {
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all var(--transition-speed);
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .btn-clear {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        border-color: #ef4444;
+    }
+
+        .btn-clear:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+    .btn-mark-read {
+        background: var(--glass-bg);
+        color: var(--text-primary);
+    }
+
+        .btn-mark-read:hover {
+            background: var(--hover-bg);
+        }
+
+    .btn-view-all {
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+        border-color: var(--accent-primary);
+    }
+
+        .btn-view-all:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+
+    .empty-state {
+        padding: 2rem 1.25rem;
+        text-align: center;
+        color: var(--text-secondary);
+    }
+
+        .empty-state i {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 0.75rem;
+        }
+
+    .notification-item.new {
+        animation: slideInNotification 0.5s ease-out;
+    }
+
+    @@keyframes slideInNotification {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .notifications-dropdown {
+            width: 320px;
+            right: -20px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .notifications-dropdown {
+            width: 280px;
+            right: -40px;
+        }
+    }
+</style>
+
+<!-- Notifications Dropdown -->
+<div class="notifications-dropdown" id="notificationsDropdown">
+    <!-- Header -->
+    <div class="notifications-header">
+        <div class="notifications-title">
+            <i class="fas fa-bell"></i>
+            Notifications
+            <span class="notifications-count" id="notificationsCount">4</span>
+        </div>
+        <div class="notifications-actions">
+            <button class="notification-action-btn" onclick="markAllAsRead()" title="Mark all as read">
+                <i class="fas fa-check-double"></i>
+            </button>
+            <button class="notification-action-btn" onclick="clearAllNotifications()" title="Clear all">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="notifications-filter">
+        <button class="filter-btn active" onclick="filterNotifications('all')" data-filter="all">
+            <i class="fas fa-list"></i>
+            All
+        </button>
+        <button class="filter-btn success" onclick="filterNotifications('success')" data-filter="success">
+            <i class="fas fa-check-circle"></i>
+            Success
+        </button>
+        <button class="filter-btn error" onclick="filterNotifications('error')" data-filter="error">
+            <i class="fas fa-exclamation-circle"></i>
+            Error
+        </button>
+        <button class="filter-btn warning" onclick="filterNotifications('warning')" data-filter="warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            Warning
+        </button>
+    </div>
+
+    <!-- Notifications List -->
+    <div class="notifications-list" id="notificationsList">
+        <div class="notification-item unread" data-type="success" data-id="1" onclick="handleNotificationClick(1, '/builds/123')">
+            <div class="notification-icon success">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="notification-content">
+                <div class="notification-title">Build Completed Successfully</div>
+                <div class="notification-message">Your build for 'main' branch completed successfully and is ready for deployment.</div>
+                <div class="notification-meta">
+                    <div class="notification-time">
+                        <i class="fas fa-clock"></i>
+                        2 min ago
+                    </div>
+                    <div class="notification-item-actions">
+                        <button class="notification-item-action" onclick="event.stopPropagation(); markAsRead(1)" title="Mark as read">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="notification-item-action" onclick="event.stopPropagation(); removeNotification(1)" title="Remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="notification-item unread" data-type="error" data-id="2" onclick="handleNotificationClick(2, '/builds/122')">
+            <div class="notification-icon error">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <div class="notification-content">
+                <div class="notification-title">Build Failed</div>
+                <div class="notification-message">Build failed due to compilation errors. Check logs for details.</div>
+                <div class="notification-meta">
+                    <div class="notification-time">
+                        <i class="fas fa-clock"></i>
+                        5 min ago
+                    </div>
+                    <div class="notification-item-actions">
+                        <button class="notification-item-action" onclick="event.stopPropagation(); markAsRead(2)">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="notification-item-action" onclick="event.stopPropagation(); removeNotification(2)">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="notification-item unread" data-type="warning" data-id="3" onclick="handleNotificationClick(3, '/deployments/45')">
+            <div class="notification-icon warning">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="notification-content">
+                <div class="notification-title">Deployment Warning</div>
+                <div class="notification-message">Deployment completed with warnings. Some dependencies may be outdated.</div>
+                <div class="notification-meta">
+                    <div class="notification-time">
+                        <i class="fas fa-clock"></i>
+                        15 min ago
+                    </div>
+                    <div class="notification-item-actions">
+                        <button class="notification-item-action" onclick="event.stopPropagation(); markAsRead(3)">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="notification-item-action" onclick="event.stopPropagation(); removeNotification(3)">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="notification-item" data-type="info" data-id="4" onclick="handleNotificationClick(4, '/repositories')">
+            <div class="notification-icon info">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <div class="notification-content">
+                <div class="notification-title">Repository Connected</div>
+                <div class="notification-message">Successfully connected to 'frontend-app' repository.</div>
+                <div class="notification-meta">
+                    <div class="notification-time">
+                        <i class="fas fa-clock"></i>
+                        1 hour ago
+                    </div>
+                    <div class="notification-item-actions">
+                        <button class="notification-item-action" onclick="event.stopPropagation(); markAsRead(4)">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="notification-item-action" onclick="event.stopPropagation(); removeNotification(4)">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="notifications-footer">
+        <button class="btn-notification btn-view-all" onclick="viewAllNotifications()">
+            <i class="fas fa-external-link-alt"></i>
+            View All
+        </button>
+        <button class="btn-notification btn-mark-read" onclick="markAllAsRead()">
+            <i class="fas fa-check-double"></i>
+            Mark All Read
+        </button>
+    </div>
+</div>
+
+<script>
+    let notifications = [
+        {
+            id: 1,
+            type: 'success',
+            title: 'Build Completed Successfully',
+            message: 'Your build for \'main\' branch completed successfully and is ready for deployment.',
+            time: new Date(Date.now() - 2 * 60 * 1000),
+            read: false,
+            link: '/builds/123'
+        },
+        {
+            id: 2,
+            type: 'error',
+            title: 'Build Failed',
+            message: 'Build failed due to compilation errors. Check logs for details.',
+            time: new Date(Date.now() - 5 * 60 * 1000),
+            read: false,
+            link: '/builds/122'
+        },
+        {
+            id: 3,
+            type: 'warning',
+            title: 'Deployment Warning',
+            message: 'Deployment completed with warnings. Some dependencies may be outdated.',
+            time: new Date(Date.now() - 15 * 60 * 1000),
+            read: false,
+            link: '/deployments/45'
+        },
+        {
+            id: 4,
+            type: 'info',
+            title: 'Repository Connected',
+            message: 'Successfully connected to \'frontend-app\' repository.',
+            time: new Date(Date.now() - 60 * 60 * 1000),
+            read: true,
+            link: '/repositories'
+        }
+    ];
+
+    let currentFilter = 'all';
+    let notificationIdCounter = 5;
+
+    // Toggle notifications dropdown
+    function toggleNotifications() {
+        const dropdown = document.getElementById('notificationsDropdown');
+        dropdown.classList.toggle('show');
+
+        if (dropdown.classList.contains('show')) {
+            setTimeout(() => {
+                document.addEventListener('click', closeNotificationsOnOutsideClick);
+            }, 100);
+        } else {
+            document.removeEventListener('click', closeNotificationsOnOutsideClick);
+        }
+    }
+
+    function closeNotificationsOnOutsideClick(event) {
+        const dropdown = document.getElementById('notificationsDropdown');
+        const bellIcon = document.getElementById('notificationBell');
+
+        if (!dropdown.contains(event.target) && !bellIcon.contains(event.target)) {
+            dropdown.classList.remove('show');
+            document.removeEventListener('click', closeNotificationsOnOutsideClick);
+        }
+    }
+
+    function updateNotificationCounts() {
+        const unreadCount = notifications.filter(n => !n.read).length;
+        const totalCount = notifications.length;
+
+        document.getElementById('notificationsCount').textContent = totalCount;
+
+        // Update badge on bell icon
+        const badge = document.querySelector('.notification-badge');
+        if (badge) {
+            badge.style.display = unreadCount > 0 ? 'block' : 'none';
+        }
+    }
+
+    function formatTimeAgo(date) {
+        const now = new Date();
+        const diffInSeconds = Math.floor((now - date) / 1000);
+
+        if (diffInSeconds < 60) return 'just now';
+        if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} min ago`;
+        if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hour${Math.floor(diffInSeconds / 3600) > 1 ? 's' : ''} ago`;
+        return `${Math.floor(diffInSeconds / 86400)} day${Math.floor(diffInSeconds / 86400) > 1 ? 's' : ''} ago`;
+    }
+
+    function getNotificationIcon(type) {
+        const icons = {
+            success: 'fas fa-check-circle',
+            error: 'fas fa-exclamation-circle',
+            warning: 'fas fa-exclamation-triangle',
+            info: 'fas fa-info-circle'
+        };
+        return icons[type] || 'fas fa-bell';
+    }
+
+    function renderNotifications() {
+        const list = document.getElementById('notificationsList');
+        const filteredNotifications = currentFilter === 'all'
+            ? notifications
+            : notifications.filter(n => n.type === currentFilter);
+
+        if (filteredNotifications.length === 0) {
+            list.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-bell-slash"></i>
+                    <h3>No notifications</h3>
+                    <p>You're all caught up!</p>
+                </div>
+            `;
+            return;
+        }
+
+        list.innerHTML = filteredNotifications.map(notification => `
+            <div class="notification-item ${notification.read ? '' : 'unread'}"
+                 data-type="${notification.type}"
+                 data-id="${notification.id}"
+                 onclick="handleNotificationClick(${notification.id}, '${notification.link}')">
+                <div class="notification-icon ${notification.type}">
+                    <i class="${getNotificationIcon(notification.type)}"></i>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title">${notification.title}</div>
+                    <div class="notification-message">${notification.message}</div>
+                    <div class="notification-meta">
+                        <div class="notification-time">
+                            <i class="fas fa-clock"></i>
+                            ${formatTimeAgo(notification.time)}
+                        </div>
+                        <div class="notification-item-actions">
+                            <button class="notification-item-action" onclick="event.stopPropagation(); markAsRead(${notification.id})" title="Mark as read">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="notification-item-action" onclick="event.stopPropagation(); removeNotification(${notification.id})" title="Remove">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function filterNotifications(type) {
+        currentFilter = type;
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-filter="${type}"]`).classList.add('active');
+
+        renderNotifications();
+    }
+
+    function handleNotificationClick(id, link) {
+        markAsRead(id);
+        if (link && link !== '#') {
+            window.location.href = link;
+        }
+    }
+
+    function markAsRead(id) {
+        const notification = notifications.find(n => n.id === id);
+        if (notification) {
+            notification.read = true;
+            updateNotificationCounts();
+            renderNotifications();
+        }
+    }
+
+    function markAllAsRead() {
+        notifications.forEach(n => n.read = true);
+        updateNotificationCounts();
+        renderNotifications();
+    }
+
+    function removeNotification(id) {
+        notifications = notifications.filter(n => n.id !== id);
+        updateNotificationCounts();
+        renderNotifications();
+    }
+
+    function clearAllNotifications() {
+        if (confirm('Clear all notifications?')) {
+            notifications = [];
+            updateNotificationCounts();
+            renderNotifications();
+        }
+    }
+
+    function viewAllNotifications() {
+        window.location.href = '/notifications';
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        updateNotificationCounts();
+        renderNotifications();
+
+        // Connect to existing bell icon
+        const bellIcon = document.getElementById('notificationBell');
+        if (bellIcon) {
+            bellIcon.addEventListener('click', toggleNotifications);
+        }
+    });
+
+    // Update timestamps every minute
+    setInterval(() => {
+        renderNotifications();
+    }, 60000);
+</script>
