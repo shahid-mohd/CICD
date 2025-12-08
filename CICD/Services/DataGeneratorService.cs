@@ -22,11 +22,11 @@ namespace CICD.Services
 
         private static readonly string[] _developers = new[]
         {
-            "john.doe",      // Change "john.doe" to your desired name
+            "mohd.shahid",
             "jane.smith",
             "mike.wilson",
             "sarah.johnson",
-            "alex.brown"     // Change "alex.brown" to your desired name
+            "mohd"
         };
 
         private static readonly string[] _branches = new[]
